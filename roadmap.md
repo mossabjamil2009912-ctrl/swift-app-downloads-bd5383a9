@@ -7,3 +7,4 @@
 - [ ] Existing records and identities: blocked on original orders/notifications and user email/ID exports.
 - [ ] Admin and first-login checks: blocked on a real app account with administrator role and imported identities.
 - [ ] Live TTS, complete quote PDF and external caller cutover: pending verification; old published site unchanged.
+- [x] Make the app lighter: preload first-screen images only and load product videos on demand.
