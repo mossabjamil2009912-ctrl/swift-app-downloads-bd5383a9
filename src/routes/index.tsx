@@ -30,7 +30,7 @@ import startBgMobileAsset from "@/assets/start-bg-mobile.webp.asset.json";
 const startBgMobile = startBgMobileAsset.url;
 import startBgDesktopAsset from "@/assets/start-bg-desktop.webp.asset.json";
 const startBgDesktop = startBgDesktopAsset.url;
-import homeShareAsset from "@/assets/actes-home-share.jpg.asset.json";
+import homeShareAsset from "../../public/icon-512.png.asset.json";
 const homeShareUrl = new URL(homeShareAsset.url, "https://swift-app-downloads-hub.lovable.app").href;
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
@@ -143,11 +143,12 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://swift-app-downloads-hub.lovable.app/" },
       { property: "og:image", content: homeShareUrl },
-      { property: "og:image:type", content: "image/jpeg" },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: "الشاشة الرئيسية لمنصة أكتس لحلول أنظمة الطاقة الشمسية" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:image:secure_url", content: homeShareUrl },
+      { property: "og:image:type", content: "image/png" },
+      { property: "og:image:width", content: "512" },
+      { property: "og:image:height", content: "512" },
+      { property: "og:image:alt", content: "شعار أكتس لأنظمة الطاقة وحلولها" },
+      { name: "twitter:card", content: "summary" },
       { name: "twitter:image", content: homeShareUrl },
     ],
   }),
