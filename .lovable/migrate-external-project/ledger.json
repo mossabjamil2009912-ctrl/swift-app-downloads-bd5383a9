@@ -6,85 +6,85 @@
       "capability": "code",
       "source": "TanStack Start ACTES application",
       "outcome": "migrate",
-      "status": "in_progress",
-      "next_action": "Import source preserving target bootstrap"
+      "status": "verified",
+      "next_action": "Source pages imported from pinned November 4 commit; all six content routes render."
     },
     {
       "capability": "schema",
       "source": "orders and notifications migrations",
       "outcome": "migrate",
-      "status": "in_progress",
-      "next_action": "Apply schema to current Lovable Cloud"
+      "status": "verified",
+      "next_action": "Orders, notifications and role schema applied to new Cloud; authenticated write/read tested."
     },
     {
       "capability": "records",
       "source": "Supabase record export absent",
       "outcome": "migrate",
       "status": "pending",
-      "next_action": "Provide JSON or CSV export of existing orders and notifications"
+      "next_action": "Provide original orders/notifications JSON or CSV exports; CRM backup is a different application and was not imported."
     },
     {
       "capability": "auth identities",
       "source": "Source uses phone/device registration; no auth export",
       "outcome": "migrate",
       "status": "pending",
-      "next_action": "Inspect account flows and preserve ownership with Cloud authentication"
+      "next_action": "Provide original identities with verified email and original IDs for safe mapping; original source had phone/device registration. Signup confirmation and first-login mapping remain unverified."
     },
     {
       "capability": "authorization",
       "source": "Server admin password and order access tokens",
       "outcome": "migrate",
-      "status": "in_progress",
-      "next_action": "Preserve server-controlled access and secure private order reads"
+      "status": "partially_verified",
+      "next_action": "Temporary authenticated customer created/read order; payment approval rejected with 403. Cross-user isolation and administrator session still need verification."
     },
     {
       "capability": "uploaded file bytes",
       "source": "Bundled images, catalogs, videos",
       "outcome": "preserve",
-      "status": "in_progress",
-      "next_action": "Import referenced media"
+      "status": "verified",
+      "next_action": "562 assets uploaded; split videos reassembled; mobile and desktop images checked."
     },
     {
       "capability": "external providers",
       "source": "In-app notifications and browser speech",
       "outcome": "preserve",
-      "status": "in_progress",
-      "next_action": "Verify source services"
+      "status": "partially_verified",
+      "next_action": "Static voice and browser fallback retained; live TTS and inherited external document links still need verification."
     },
     {
       "capability": "public endpoints",
       "source": "tts and wa-invoice",
       "outcome": "preserve",
-      "status": "in_progress",
-      "next_action": "Inspect endpoints"
+      "status": "partially_verified",
+      "next_action": "Orders create/read and non-admin invoice rejection verified. Authorized invoice decisions and TTS await verification."
     },
     {
       "capability": "callbacks/webhooks/schedules",
       "source": "Not yet fully inspected",
       "outcome": "inspect",
-      "status": "in_progress",
-      "next_action": "Confirm call sites"
+      "status": "verified",
+      "next_action": "No schedules or additional callbacks detected; existing endpoint paths retained with authenticated caller checks."
     },
     {
       "capability": "secrets",
       "source": "Administrator access configuration",
       "outcome": "preserve",
       "status": "pending",
-      "next_action": "Configure administrator access securely"
+      "next_action": "Original shared administrator password replaced by authenticated roles. App owner must create/sign in to their account before assigning admin access."
     },
     {
       "capability": "cutover",
       "source": "Old published app remains unchanged",
       "outcome": "preserve",
       "status": "pending",
-      "next_action": "Publish new app when ready"
+      "next_action": "Original published site unchanged; publish this app after remaining checks."
     },
     {
       "capability": "verification",
       "source": "Representative quote and order flows",
       "outcome": "verify",
-      "status": "in_progress",
-      "next_action": "Exercise migrated interface"
+      "status": "partially_verified",
+      "next_action": "Homepage, five secondary pages, mobile/desktop layouts, quote entry, customer order write/read in UI and access-denial tested using a temporary user. Full quote PDF, admin flow and imported-user verification remain pending."
     }
   ]
 }

@@ -492,4 +492,4 @@ const assets: Record<string, string> = {
   "/videos/suntech-stp595s-c72-nsh.mp4": "/__l5e/assets-v1/435aa780-36d0-497d-9c7a-b307707223b7/suntech-stp595s-c72-nsh.mp4",
   "/videos/suntech-stp720s-d66-nsh.mp4": "/__l5e/assets-v1/a9846cdf-3170-4668-a912-707612c29c77/suntech-stp720s-d66-nsh.mp4"
 };
-export const mediaUrl = (path: string) => assets[path] ?? path;
+export const mediaUrl = (path: string) => assets[path] ?? assets[path.replace(/\.(png|jpg|jpeg)$/, '.webp')] ?? path;

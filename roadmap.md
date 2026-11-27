@@ -1,5 +1,7 @@
 # Import ACTES
-- [ ] Import latest ACTES source and assets from the second account (4 November commit).
-- [ ] Adapt storage and access to current Lovable Cloud.
-- [ ] Verify quote, catalog and order flows.
-- [ ] Existing records: blocked on original Supabase export.
+- [x] Import November 4 source, pages, catalogs, fonts and reassembled videos from the second GitHub account.
+- [x] Connect new Lovable Cloud and apply authenticated orders/notifications schema.
+- [x] Verify homepage, product routes, mobile/desktop, quote entry, customer order write/read and denied invoice approval.
+- [ ] Existing records and identities: blocked on original orders/notifications and user email/ID exports.
+- [ ] Admin and first-login checks: blocked on a real app account with administrator role and imported identities.
+- [ ] Live TTS, complete quote PDF and external caller cutover: pending verification; old published site unchanged.
