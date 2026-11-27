@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "ACTES — أكتس لأنظمة الطاقة وحلولها",
+  "short_name": "ACTES",
+  "description": "نظام مبيعات ACTES لأنظمة الطاقة الشمسية",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#ffffff",
+  "theme_color": "#e30613",
+  "icons": [
+    { "src": "/__l5e/assets-v1/60bdb5d3-58a4-40da-9adc-0a543ccb8feb/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/__l5e/assets-v1/cb8c2166-7bc7-415c-8b7a-f5e7f876fd60/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/__l5e/assets-v1/8e59fced-0687-4d47-a8ff-7227e26d954c/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

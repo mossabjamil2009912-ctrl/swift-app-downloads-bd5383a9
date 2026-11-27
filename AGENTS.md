@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Preserve the target TanStack bootstrap and pinned framework versions when importing source; only merge application dependencies.
+- Store migrated media through asset pointers and resolve dynamic public paths centrally so the imported app does not depend on the original deployment.
+- Orders use Lovable authenticated ownership and server-verified roles; phone numbers and browser flags never establish access.
