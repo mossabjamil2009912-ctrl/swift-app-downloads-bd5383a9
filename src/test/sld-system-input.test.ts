@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest";
+import { systemSldParams, type SystemInput } from "@/lib/sld-system-input";
+import { buildSld } from "@/lib/sld-engine";
+
+const input: SystemInput = { project: "مصنع الاختبار", panel: "Suntech 720W", wp: 720, voc: 48.45, vmp: 40.45, isc: 18.83, panels: 16, inverter: "Deye SUN-12K-SG04LP1-EU", kw: 12, inverters: 1, phase3: false, vmin: 150, vmax: 500, mppt: 2, mode: "hyb", battery: "", batteryKwh: 0, batteries: 0, batteryV: 0 };
+
+describe("Standalone SLD system data", () => {
+  it("creates protection boards without loads, diesel or cost", () => {
+    const model = buildSld(systemSldParams(input));
+    expect(model?.dcBox?.ways).toBe(2);
+    expect(model?.dcBox?.fuseA).toBe(32);
+    expect(model?.acBox?.breakerA).toBe(80);
+    expect(model?.pv?.qty).toBe(16);
+    expect(model?.battery).toBeNull();
+  });
+  it("preserves phase selection instead of inferring it from power", () => {
+    expect(buildSld(systemSldParams({ ...input, phase3: true }))?.acBox?.breakerA).toBe(25);
+  });
+  it("does not discard panels to make equal strings", () => {
+    expect(() => systemSldParams({ ...input, panels: 17 })).toThrow();
+  });
+  it("adds battery protection only with complete storage data", () => {
+    const model = buildSld(systemSldParams({ ...input, battery: "Pylontech", batteryKwh: 5.12, batteries: 2, batteryV: 51.2 }));
+    expect(model?.battery?.totalKwh).toBe(10.24);
+    expect(model?.batBox?.rating).toBe("DC breaker 315 A — preliminary");
+    expect(() => systemSldParams({ ...input, battery: "Pylontech" })).toThrow();
+  });
+});

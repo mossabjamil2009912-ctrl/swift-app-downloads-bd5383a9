@@ -339,6 +339,7 @@ export function buildSld(raw: Record<string, unknown> | null): SldModel | null {
 
   // ── ملاحظات هندسية تُبنى من المكوّنات الموجودة فقط ──────────────────────
   const notes: string[] = [];
+  if (p.preliminary) notes.push("PRELIMINARY — NOT FOR CONSTRUCTION. Engineer must verify cold-temperature Voc, equipment current limits, fuse coordination, built-in protection, SPD/RCD selection, cable installation and earthing before approval.");
   if (pv) notes.push(`${pv.qty} × ${pv.wp} Wp modules — ${pv.strings} string(s) × ${pv.perString} modules${pv.strVoc ? `, Voc/string ≈ ${Math.round(pv.strVoc)} V` : ""}.`);
   if (inverter) notes.push(`${inverter.qty} × ${inverter.kw} kW ${phase3 ? "three phase" : "single phase"} inverter${inverter.mpptRange ? `, MPPT window ${inverter.mpptRange}` : ""}.`);
   if (battery) notes.push(`Battery bank ${battery.qty} × ${battery.kwh} kWh = ${battery.totalKwh} kWh${battery.vdc ? ` @ ${battery.vdc} V DC` : ""}.`);
@@ -347,7 +348,7 @@ export function buildSld(raw: Record<string, unknown> | null): SldModel | null {
   if (model.meter) notes.push(`Smart meter / ${model.meter.ct} installed at the utility connection point and wired to the inverter for export control and load monitoring.`);
   if (model.bms) notes.push("Inverter EPS / backup output feeds the critical loads panel only; grid port supplies non-critical loads (anti-islanding on grid failure).");
   if (model.acBox) notes.push(`AC main breaker ${model.acBox.breakerA} A ${phase3 ? "4P" : "2P"} with surge protection device.`);
-  if (model.acBox) notes.push(`RCD Type B 30 mA ${phase3 ? "4P" : "2P"} required on the inverter AC side per IEC 60364-7-712 (DC residual current immunity).`);
+  if (model.acBox) notes.push(p.preliminary ? "RCD type and sensitivity: select according to inverter manufacturer instructions and applicable local requirements." : `RCD Type B 30 mA ${phase3 ? "4P" : "2P"} required on the inverter AC side per IEC 60364-7-712 (DC residual current immunity).`);
   if (model.dcBox) notes.push("Lockable DC load break isolator installed beside the inverter DC input for safe maintenance; DC board rated IP65 UV resistant, AC board IP54.");
   if (!model.grid) notes.push("Stand-alone system — no utility grid connection.");
   if (model.earth) notes.push("All metallic frames, boards and inverter bodies bonded to the earthing pit.");
@@ -360,7 +361,7 @@ export function buildSld(raw: Record<string, unknown> | null): SldModel | null {
     notes.push(`String to MPPT allocation: ${map} — balanced across the inverter independent trackers.`);
   }
   notes.push("Main Earth Bar (MEB) Cu 25×3 mm collects all PE conductors; array frames, structure, boards, inverter and battery rack bonded to it per IEC 60364-7-712.");
-  notes.push("Surge protection: SPD Type I+II on the DC side at the combiner and on the AC side at the main board, with short earthing leads (< 0.5 m) to the MEB.");
+  notes.push(p.preliminary ? "SPD class and voltage rating: engineer to select for actual DC/AC voltage and lightning exposure; proposed protection only." : "Surge protection: SPD Type I+II on the DC side at the combiner and on the AC side at the main board, with short earthing leads (< 0.5 m) to the MEB.");
   model.notes = notes;
 
   if (!pv && !inverter) return null;

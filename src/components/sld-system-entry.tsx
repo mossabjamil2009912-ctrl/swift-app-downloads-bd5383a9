@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Network, Pencil, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import SldDiagram from "@/components/sld-diagram";
@@ -15,6 +15,7 @@ export function SldSystemEntry() {
   const [params, setParams] = useState<SldParams | null>(null);
   const [error, setError] = useState("");
   const [details, setDetails] = useState(false);
+  useEffect(() => { window.scrollTo({ top: 0 }); document.querySelectorAll<HTMLElement>("main").forEach((main) => { main.scrollTop = 0; }); }, [named, params]);
   const field = (key: keyof typeof f, title: string, numeric = true) => (
     <label className="grid min-w-0 gap-1 text-xs font-bold">
       {title}
@@ -37,7 +38,7 @@ export function SldSystemEntry() {
     <label className="grid gap-1 text-xs font-bold">اسم المشروع / الشركة / المصنع<input aria-label="اسم المشروع / الشركة / المصنع" value={project} onChange={(e) => setProject(e.target.value)} maxLength={80} required className="rounded-md border border-border bg-background px-3 py-2.5 text-sm" /></label>
     <Button type="submit" disabled={!project.trim()}>متابعة</Button>
   </form>;
-  return <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+  return <form className="space-y-5 pb-20 lg:pb-0" onSubmit={(e) => { e.preventDefault(); submit(); }}>
     <h3 className="text-sm font-black">بيانات المنظومة — {project}</h3>
     <div className="flex flex-wrap gap-2">{[["hyb", "هجين"], ["grid", "متصل بالشبكة"], ["off", "مستقل"]].map(([id, title]) => <Button key={id} type="button" size="sm" variant={mode === id ? "default" : "outline"} onClick={() => setMode(id ?? "hyb")}>{title}</Button>)}</div>
     <div className="space-y-3">

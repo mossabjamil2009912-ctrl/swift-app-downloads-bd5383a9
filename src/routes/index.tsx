@@ -18,6 +18,7 @@ import PvsystStudy from "@/components/pvsyst-study";
 import EconomicStudy from "@/components/economic-study";
 import { EcoFeasibility, EcoSystemStudy } from "@/components/eco-feasibility";
 import SldDiagram from "@/components/sld-diagram";
+import { SldSystemEntry } from "@/components/sld-system-entry";
 import QuoteVariants from "@/components/quote-variants";
 import { applyVariantToSldParams, applyVariantToStudyParams, buildVariants, type VariantId } from "@/lib/system-variants";
 
@@ -151,6 +152,7 @@ const STEP_LABELS: Record<string, string> = {
   welcome_services: "الرئيسية",
   menu_sys3: "نوع المشروع",
   energy_menu: "حلول الطاقة",
+  sld_system: "مخطط SLD — بيانات المنظومة",
   quote_menu: "نوع الطلب",
   agr_bill: "المنظومة الزراعية",
   agr_pump_type: "نوع الاستخدام الزراعي",
@@ -1563,7 +1565,7 @@ function QuoteWorkspace({ view, session, step, draft, setDraft, onPick, onBack, 
   // شاشة عرض السعر الرسمي: أربعة أزرار مباشرة بألوان مميزة لكل خدمة
   const isQuoteActions = !sldScreen && !ecoScreen && Boolean(view.quote) && (step === "qnext_ask" || step === "res_quote_ask" || step === "com_quote_ask" || step === "agr_quote_ask" || step === "buy_ask" || (studyFresh && !showStudyOnly));
   // شاشة المخطط الكهربائي لا تطلب أي إدخال
-  const showEntry = step !== "done" && !view.quote && !view.sld && !isProjectSelection && (step in ENTRY_PROMPTS || (view.needsInput && visibleOptions.length === 0));
+  const showEntry = step === "sld_system" || (step !== "done" && !view.quote && !view.sld && !isProjectSelection && (step in ENTRY_PROMPTS || (view.needsInput && visibleOptions.length === 0)));
 
 
   const submit = () => {
@@ -1668,7 +1670,9 @@ function QuoteWorkspace({ view, session, step, draft, setDraft, onPick, onBack, 
               </div>
             ) : (visibleOptions.length > 0 || showEntry) && (
               <div className="mt-6 space-y-5 border-t border-border pt-5">
-                {showEntry && (step === "ind_shift"
+                {showEntry && (step === "sld_system"
+                  ? <SldSystemEntry />
+                  : step === "ind_shift"
                   ? (() => { const info = shiftEntryInfo(session); return <ShiftEntry key={`shift-${info.offset}-${info.count}`} count={info.count} offset={info.offset} onSubmit={onPick} />; })()
                   : step === "pv_loads"
                     ? <HourlyLoadEntry onSubmit={onPick} />
@@ -1768,18 +1772,19 @@ function OptionGrid({ options, selected, projectCards = false, energyCards = fal
         ? { icon: BadgeDollarSign, subtitle: "العائد وتوفير الديزل وفترة الاسترداد.", action: "ابدأ الدراسة", tone: "bg-energy/15 text-energy", ring: "hover:border-energy" }
         : /pvsyst|دراسة/i.test(title)
         ? { icon: LineChart, subtitle: "محاكاة إنتاجية المنظومة وأدائها على مدار العام.", action: "ابدأ الدراسة", tone: "bg-skyline/15 text-skyline", ring: "hover:border-skyline" }
-        : { icon: Headphones, subtitle: "استشارة فنية أو معاينة ميدانية لموقعك.", action: "تواصل مع الفريق", tone: "bg-brand/15 text-brand", ring: "hover:border-brand" };
+        : { icon: Network, subtitle: "المخطط الكهربائي أحادي الخط.", action: "إنشاء المخطط", tone: "bg-field/15 text-field", ring: "hover:border-field" };
     return (
       <div className="stagger-in grid gap-2.5 sm:grid-cols-3">
         {options.map((option, index) => {
           const visual = energyVisual(option.title);
           const Icon = visual.icon;
           return (
-            <button
+            <Button
               key={`${option.id}-${index}`}
               type="button"
+              variant="outline"
               onClick={() => onSelect(option.id)}
-              className={`group flex h-full items-start gap-3 rounded-lg border border-border bg-card p-3 text-right shadow-sm transition hover:shadow-md ${visual.ring}`}
+              className={`group flex h-auto whitespace-normal items-start justify-start gap-3 rounded-lg border border-border bg-card p-3 text-right shadow-sm transition hover:shadow-md ${visual.ring}`}
             >
               <span className={`grid size-9 shrink-0 place-items-center rounded-lg ${visual.tone}`}><Icon className="size-4.5" /></span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -1789,7 +1794,7 @@ function OptionGrid({ options, selected, projectCards = false, energyCards = fal
                   {visual.action} <ArrowLeft className="size-3.5 transition group-hover:-translate-x-0.5" />
                 </span>
               </span>
-            </button>
+            </Button>
           );
         })}
       </div>

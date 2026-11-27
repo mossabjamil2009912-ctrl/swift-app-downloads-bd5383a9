@@ -25,8 +25,11 @@ export function systemSldParams(s: SystemInput): SldParams {
     ![s.panels, s.inverters, s.mppt].every((n) => Number.isInteger(n) && n > 0) ||
     s.vmp >= s.voc || s.vmin >= s.vmax) throw new Error("أكمل بيانات المكونات الكهربائية بقيم صحيحة من الكتالوج.");
   const hasBattery = Boolean(s.battery.trim() || s.batteryKwh || s.batteries || s.batteryV);
-  if (hasBattery && (!s.battery.trim() || s.batteryKwh <= 0 || s.batteryV <= 0 || !Number.isInteger(s.batteries) || s.batteries <= 0))
+  if (hasBattery && (!s.battery.trim() || ![s.batteryKwh, s.batteryV].every((v) => Number.isFinite(v) && v > 0) || !Number.isInteger(s.batteries) || s.batteries <= 0))
     throw new Error("أكمل اسم التخزين وسعته وعدده وجهده الفعلي، أو اترك بيانات التخزين فارغة.");
+  const acAmps = s.kw * s.inverters * 1000 / (s.phase3 ? 400 * Math.sqrt(3) : 230);
+  if (acAmps * 1.25 > 800 || s.isc * 1.56 > 800 || (hasBattery && s.kw * s.inverters * 1000 / s.batteryV * 1.25 > 800))
+    throw new Error("تيار المنظومة يتجاوز نطاق الحماية المتاح؛ يلزم تصميم هندسي خاص.");
   // 15% preliminary voltage headroom; final cold-temperature check remains mandatory.
   const maxSeries = Math.floor(s.vmax / (s.voc * 1.15));
   const minSeries = Math.ceil(s.vmin / s.vmp);
@@ -44,6 +47,9 @@ export function systemSldParams(s: SystemInput): SldParams {
     kWp: s.panels * s.wp / 1000,
     preliminary: true,
     quote_items: [
+      { key: "panel:custom", name: s.panel, qty: s.panels },
+      { key: "inverter:custom", name: s.inverter, qty: s.inverters },
+      ...(hasBattery ? [{ key: "battery:custom", name: s.battery, qty: s.batteries }] : []),
       { key: `dc:${s.panels / perStr}`, name: `لوحة حماية DC ${s.panels / perStr} خط (مقترحة)`, qty: 1 },
       { key: s.phase3 ? "ac:3" : "ac:1", name: "لوحة حماية AC (مقترحة)", qty: 1 },
       { key: "earth:main", name: "التأريض (مقترح)", qty: 1 },

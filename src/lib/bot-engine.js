@@ -3287,6 +3287,7 @@ export function runStateMachine(__session, __parsed, __itemPrices) {
   var PREV_STEP = {
     quote_menu: 'welcome_services',
     energy_menu: 'welcome_services',
+    sld_system: 'energy_menu',
     main_menu: 'welcome_services',
     menu_sys3: 'quote_menu',
     menu_res_com: 'menu_sys3',
@@ -3673,9 +3674,8 @@ export function runStateMachine(__session, __parsed, __itemPrices) {
       step = 'pv_loads'; response = loadsTableMsg();
     } else if (text === 'eco_study') {
       lang = 'ar'; step = 'eco_mode'; response = ecoModeMsg();
-    } else if (text === 'team') {
-      lang = 'ar'; menu_choice = '5'; step = 'sup_name';
-      response = ' فريق أكتس الدعم الفني وخدمات ما بعد البيع\n' + SEP + '\nيرجى إدخال اسم العميل. إذا كان الاسم المسجل في طلبك السابق صحيحاً، يمكنك اختياره من الزر أدناه:_';
+    } else if (text === 'sld_start') {
+      lang = 'ar'; step = 'sld_system'; response = 'مخطط SLD — بيانات المنظومة';
     } else {
       response = noOpt(energyWelcome());
     }
@@ -3684,6 +3684,8 @@ export function runStateMachine(__session, __parsed, __itemPrices) {
     else if (text === 'eco_loads' || text === '2') { step = 'eco_loads_hours'; response = ecoHoursMsg('loads'); }
     else if (text === 'eco_system' || text === '3') { step = 'eco_system_hours'; response = ecoHoursMsg('system'); }
     else { response = noOpt(ecoModeMsg()); }
+  } else if (step === 'sld_system') {
+    response = 'مخطط SLD — بيانات المنظومة';
   } else if (step === 'eco_system_hours') {
     response = ecoHoursMsg('system');
   } else if (step === 'eco_diesel_hours' || step === 'eco_loads_hours') {
@@ -4726,7 +4728,7 @@ export function runStateMachine(__session, __parsed, __itemPrices) {
       return { kind: 'buttons', buttons: [
         { id: 'pv_study', title: 'دراسة PVsyst' },
         { id: 'eco_study', title: 'دراسة الجدوى الاقتصادية' },
-        { id: 'team', title: 'فريق أكتس' }
+        { id: 'sld_start', title: 'مخطط SLD' }
       ] };
     }
     if (st === 'eco_mode') {
@@ -4737,6 +4739,7 @@ export function runStateMachine(__session, __parsed, __itemPrices) {
         backBtn()
       ] };
     }
+    if (st === 'sld_system') { return { kind: 'buttons', buttons: [ backBtn() ] }; }
     if (st === 'eco_diesel_hours' || st === 'eco_loads_hours' || st === 'eco_system_hours') { return { kind: 'buttons', buttons: [ backBtn() ] }; }
     if (st === 'quote_menu') {
       return { kind: 'buttons', buttons: [
