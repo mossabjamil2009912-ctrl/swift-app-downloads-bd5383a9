@@ -1,4 +1,5 @@
 # Import ACTES
+- [x] Add M1D and ReefMagic from uploaded manufacturer PDFs and verify mobile/desktop product details, images and PDF downloads.
 - [x] Import November 4 source, pages, catalogs, fonts and reassembled videos from the second GitHub account.
 - [x] Connect new Lovable Cloud and apply authenticated orders/notifications schema.
 - [x] Verify homepage, product routes, mobile/desktop, quote entry, customer order write/read and denied invoice approval.

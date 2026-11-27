@@ -19,6 +19,11 @@ import legend112sImage from "@/assets/products/hithium-legend-112s.png.asset.jso
 import cubeM1cImage from "@/assets/products/pylontech-powercube-m1c.png.asset.json";
 import uf5000Image from "@/assets/products/pylontech-uf5000.png.asset.json";
 import uf5000Catalog from "@/assets/products/pylontech-uf5000.pdf.asset.json";
+import cubeM1dImage from "@/assets/products/pylontech-powercube-m1d.png.asset.json";
+import cubeM1dDatasheet from "@/assets/products/pylontech-powercube-m1d-datasheet.pdf.asset.json";
+import cubeM1dManual from "@/assets/products/pylontech-powercube-m1d-manual.pdf.asset.json";
+import reefMagicImage from "@/assets/products/pylontech-reefmagic.png.asset.json";
+import reefMagicDatasheet from "@/assets/products/pylontech-reefmagic-datasheet.pdf.asset.json";
 import p8Asset from "@/assets/products/p8.webp.asset.json";
 const p8 = p8Asset.url;
 import p9Asset from "@/assets/products/p9.webp.asset.json";
@@ -107,6 +112,62 @@ const sheet = (url: string): ProductFile[] => [{ kind: "Datasheet", label: "ال
 
 
 export const PRODUCTS: Product[] = [
+  {
+    id: "pylontech-powercube-m1d",
+    category: "storage",
+    brand: "Pylontech",
+    name: "نظام تخزين Pylontech PowerCube-M1D-200 عالي الجهد",
+    model: "PowerCube-M1D-200",
+    power: "108.5184 – 271.296 kWh",
+    description: "نظام بطاريات LFP عالي الجهد من 6 إلى 15 وحدة، بسعة 18.0864 كيلوواط ساعة للوحدة وجهد 57.6 فولت.",
+    about: "PowerCube-M1D-200 نظام تخزين عالي الجهد من Pylontech للتطبيقات عالية القدرة والمساحات المحدودة. يتكون من 6 إلى 15 وحدة بسعة خلية 314 أمبير ساعة؛ طاقة النظام 18.0864 × n كيلوواط ساعة والجهد الاسمي 57.6 × n فولت. يذكر الداتاشيت وحدة HM1D200FA بتبريد سائل، بينما يصف دليل الاستخدام V1.0 وحدة HM1D200F بتبريد هوائي؛ يجب تأكيد إصدار الوحدة قبل التصميم والتركيب بواسطة مختص مؤهل.",
+    features: ["6 إلى 15 وحدة بطارية عالية الجهد", "طاقة الوحدة 18.0864 kWh وسعتها 314 Ah", "قدرة شحن وتفريغ قياسية 9.0432 × n kW", "درجة حماية IP20 وفئة حماية Class I", "ارتفاع تشغيل حتى 4000 متر"],
+    uses: ["تخزين الطاقة للتطبيقات عالية القدرة", "المنشآت التجارية والصناعية", "المواقع ذات المساحة المحدودة"],
+    suitableFor: "للمشاريع التي تحتاج تخزيناً عالي الجهد بسعة تبدأ من 108.5184 كيلوواط ساعة، مع التحقق من إصدار البطارية وتوافق المعدات قبل التركيب.",
+    specs: [
+      { title: "النظام — حسب الداتاشيت المرفق", rows: [["عدد الوحدات n", "6–15"], ["سعة الخلية", "314 Ah"], ["الجهد الاسمي", "57.6 × n V (345.6–864 V)"], ["الطاقة الاسمية", "18.0864 × n kWh (108.5184–271.296 kWh)"], ["جهد الشحن القياسي", "65.7 × n V"], ["جهد قطع التفريغ", "46.8 × n V"], ["قدرة الشحن / التفريغ القياسية", "9.0432 × n kW"], ["بنية البطارية", "18S × n"]] },
+      { title: "وحدة HM1D200FA — حسب الداتاشيت", rows: [["نوع البطارية", "Li-ion (LFP)"], ["طاقة الوحدة", "18.086 kWh"], ["جهد الوحدة", "57.6 Vdc"], ["سعة الوحدة", "314 Ah"], ["أبعاد الوحدة", "890±3 × 470±2 × 226±2 mm"], ["وزن الوحدة", "126.5±2 kg"], ["أبعاد صندوق التحكم", "422±5 × 750±5 × 230±5 mm"]] },
+      { title: "الحماية والبيئة — حسب الداتاشيت", rows: [["الحماية", "IP20 / Class I / PD 2"], ["التبريد", "Liquid cooling — HM1D200FA"], ["حرارة الشحن", "2–55 °C"], ["حرارة التفريغ", "−28–58 °C"], ["الارتفاع", "≤4000 m"]] },
+      { title: "اختلافات دليل الاستخدام V1.0 — إصدار HM1D200F", rows: [["وحدة البطارية / التحكم", "HM1D200F / SM1D200Z"], ["التبريد", "Air cooling"], ["جهد قطع التفريغ", "45 × n V"], ["حرارة الشحن / التفريغ", "1–58 °C / −27–58 °C"], ["وزن البطاريات مع وحدة التحكم", "26 + 126.5 × n kg"], ["الاتصال", "MODBUS RTU / CAN / LAN"], ["بيئة تشغيل النظام الموصى بها في الدليل", "10–40 °C؛ الأمثل 18–28 °C"]] },
+    ],
+    image: cubeM1dImage.url,
+    files: [
+      { kind: "Datasheet", label: "الداتاشيت الرسمي PowerCube-M1D — EN", url: cubeM1dDatasheet.url },
+      { kind: "User Manual", label: "دليل استخدام PowerCube-M1D-200 — V1.0 (EN)", url: cubeM1dManual.url },
+    ],
+  },
+  {
+    id: "pylontech-reefmagic",
+    category: "batteries",
+    brand: "Pylontech",
+    name: "بطارية Pylontech ReefMagic عالية الجهد",
+    model: "ReefMagic — RMC1000 / RMC1000-Pro",
+    power: "15 – 75 kWh",
+    description: "بطارية معيارية عالية الجهد من 2 إلى 10 وحدات، بحماية IP65 وتوسعة حتى 6 مجموعات على التوازي.",
+    about: "ReefMagic من Pylontech بطارية عالية الجهد للمنازل والمنشآت التجارية والصناعية، بتصميم معياري قابل للتكديس وتركيب Plug & Play. تتدرج سعة المجموعة من 15 إلى 75 كيلوواط ساعة، بوحدات RMB70100 أو RMB70100-Pro سعة 7.5 كيلوواط ساعة وجهد 73.6 فولت. تدعم حتى 6 مجموعات على التوازي، وتناسب التركيب الخارجي ومقاومة الهواء المالح، مع تسخين ذاتي في إصدار Pro ومراقبة فورية عبر الإنترنت.",
+    features: ["2 إلى 10 وحدات بسعة 7.5 kWh لكل وحدة", "حتى 75 kWh للمجموعة و6 مجموعات على التوازي", "حماية IP65 وتركيب خارجي ومقاومة للهواء المالح", "تصميم قابل للتكديس وتركيب Plug & Play", "تسخين ذاتي في إصدار Pro", "عمق تفريغ 95% وأكثر من 8000 دورة عند 25 °C", "عمر تصميمي 15 سنة عند 25 °C ومراقبة فورية", "نظام إطفاء Aerosol"],
+    uses: ["تخزين الطاقة السكني", "التطبيقات التجارية والصناعية", "التركيب الخارجي والبيئات الساحلية"],
+    suitableFor: "للمنازل والمنشآت التي تحتاج تخزيناً عالي الجهد قابلاً للتوسع والتركيب في الخارج، مع إصدار Pro للبيئات الباردة.",
+    specs: [
+      { title: "الوحدات والطاقة", rows: [["وحدة التحكم", "RMC1000 / RMC1000-Pro"], ["وحدة البطارية", "RMB70100 / RMB70100-Pro"], ["عدد الوحدات", "2–10"], ["طاقة الوحدة", "7.5 kWh"], ["جهد الوحدة", "73.6 VDC"], ["سعة الوحدة", "102 Ah"], ["طاقة المجموعة", "15–75 kWh"], ["جهد المجموعة", "147.2–736 VDC"], ["التوازي", "حتى 6 مجموعات"], ["عمق التفريغ", "95%"]] },
+      { title: "الشحن والاتصالات", rows: [["تيار الشحن / التفريغ القياسي", "50 A"], ["التيار الأقصى", "55 A / 15 min؛ 65 A / 15 s"], ["الاتصال", "Modbus RTU / CAN"]] },
+      { title: "الحماية والبيئة والعمر", rows: [["درجة الحماية", "IP65"], ["حرارة الشحن — القياسي / Pro", "0–55 °C / −20–55 °C"], ["حرارة التفريغ — القياسي / Pro", "−10–55 °C / −20–55 °C"], ["الرطوبة", "5–95% RH دون تكثيف"], ["الإطفاء", "Aerosol"], ["العمر التصميمي عند 25 °C", "15 سنة"], ["عمر الدورات عند 25 °C", "8000+"]] },
+    ],
+    modelTable: {
+      models: ["2", "3", "4", "5", "6", "7", "8", "9", "10"],
+      rows: [
+        { label: "عدد الوحدات", values: ["2", "3", "4", "5", "6", "7", "8", "9", "10"] },
+        { label: "الطاقة (kWh)", values: ["15", "22.5", "30", "37.5", "45", "52.5", "60", "67.5", "75"] },
+        { label: "الجهد (VDC)", values: ["147.2", "220.8", "294.4", "368", "441.6", "515.2", "588.8", "662.4", "736"] },
+        { label: "جهد الشحن الأعلى (VDC)", values: ["165.6", "248.4", "331.2", "414", "496.8", "579.6", "662.4", "745.2", "828"] },
+        { label: "الأبعاد (mm)", values: ["770 × 380 × 550", "770 × 380 × 720", "770 × 380 × 890", "770 × 380 × 1060", "770 × 380 × 1230", "770 × 380 × 1400", "770 × 380 × 1570", "770 × 380 × 1740", "770 × 380 × 1910"] },
+        { label: "الوزن (kg)", values: ["135", "192", "249", "306", "363", "420", "477", "534", "621"] },
+      ],
+    },
+    certificates: "VDE2510-50، CE، IEC62477، IEC62619، IEC63056، UN38.3",
+    image: reefMagicImage.url,
+    files: [{ kind: "Datasheet", label: "الكتالوج الرسمي ReefMagic — EN", url: reefMagicDatasheet.url }],
+  },
   // ───────────── الألواح الشمسية ─────────────
   {
     id: "suntech-stp595s-c72-nsh",
