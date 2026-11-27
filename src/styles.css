@@ -343,3 +343,14 @@ html.corporate button, html.corporate a { transition: background-color .15s, col
   pointer-events: none !important;
   opacity: 0 !important;
 }
+
+/* Brand watermark behind every screen */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("/__l5e/assets-v1/7fd66b86-0a95-4cd4-ab2a-41d6561b0af3/actes-logo-transparent.png") center / min(70vw, 420px) no-repeat;
+  opacity: 0.07;
+}

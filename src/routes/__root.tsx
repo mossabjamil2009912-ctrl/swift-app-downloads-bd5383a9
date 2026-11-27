@@ -100,9 +100,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       // الخطوط مضمّنة داخل التطبيق حتى يعمل بالكامل دون إنترنت.
       { rel: "stylesheet", href: "/fonts/fonts.css" },
-      { rel: "icon", href: "/__l5e/assets-v1/f42f588c-df36-44fe-a7e2-87f188414527/favicon.png", type: "image/png" },
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "manifest", href: "/manifest.webmanifest" },
-      { rel: "apple-touch-icon", href: "/__l5e/assets-v1/d5bafa82-7ac8-4681-81c9-ba2975b8d2cd/apple-touch-icon.png" },
+      { rel: "apple-touch-icon", href: "/__l5e/assets-v1/eba44fc4-d391-4d90-9c6f-acbac1852d79/actes-apple-touch.png" },
     ],
   }),
   shellComponent: RootShell,
