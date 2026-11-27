@@ -32,3 +32,4 @@ use the editor.
 - Preserve the target TanStack bootstrap and pinned framework versions when importing source; only merge application dependencies.
 - Store migrated media through asset pointers and resolve dynamic public paths centrally so the imported app does not depend on the original deployment.
 - Orders use Lovable authenticated ownership and server-verified roles; phone numbers and browser flags never establish access.
+- Standalone SLD entry uses a pure input adapter and the existing diagram renderer; this keeps load-free system entry separate from economic studies and makes preliminary protection proposals testable.

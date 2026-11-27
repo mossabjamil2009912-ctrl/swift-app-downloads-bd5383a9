@@ -10,6 +10,7 @@
 export type SldSourceItem = { key?: string; name?: string; qty?: number; unit?: string };
 
 export type SldParams = {
+  preliminary?: boolean;
   panel?: { model?: string; wp?: number; voc?: number; vmp?: number; imp?: number; isc?: number };
   inv?: { model?: string; kwac?: number; vmin?: number; vmax?: number; vbat?: number; vbatRange?: string };
   bat?: { model?: string; kwh?: number };
@@ -104,7 +105,7 @@ const STD_BREAKERS = [6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200,
 /** أقرب مقاس قاطع قياسي فوق التيار المحسوب. */
 function breaker(amps: number): number {
   for (const a of STD_BREAKERS) if (a >= amps) return a;
-  return STD_BREAKERS[STD_BREAKERS.length - 1]!;
+  return STD_BREAKERS.at(-1) ?? 800;
 }
 
 /** مقاس موصل النحاس المناسب لتيار التشغيل (mm²) وفق الجداول الهندسية. */
@@ -247,7 +248,7 @@ export function buildSld(raw: Record<string, unknown> | null): SldModel | null {
       : null,
     inverter,
     battery,
-    batBox: batBoxItem ? { name: String(batBoxItem.name || "Battery Protection Box"), rating: "MCCB 2P 250 A" } : null,
+    batBox: batBoxItem ? { name: String(batBoxItem.name || "Battery Protection Box"), rating: p.preliminary ? (battery?.breakerA ? `DC breaker ${battery.breakerA} A — preliminary` : "DC protection — engineering review") : "MCCB 2P 250 A" } : null,
     acBox: acItem && inverter ? { name: String(acItem.name || "AC Protection Board"), breakerA: acBreaker, phase3 } : null,
     ats: atsItem || p.gen ? { name: String(atsItem?.name || "ATS / Generator Changeover"), kva: num(p.gen?.kva) || null } : null,
     meter: sysMode !== "off" && inverter ? { name: "Smart Meter / CT", ct: phase3 ? "3 × CT 200/5 A" : "1 × CT 200/5 A" } : null,
