@@ -33,3 +33,5 @@ use the editor.
 - Store migrated media through asset pointers and resolve dynamic public paths centrally so the imported app does not depend on the original deployment.
 - Orders use Lovable authenticated ownership and server-verified roles; phone numbers and browser flags never establish access.
 - Standalone SLD entry uses a pure input adapter and the existing diagram renderer; this keeps load-free system entry separate from economic studies and makes preliminary protection proposals testable.
+- Embedded/sw=off mode bypasses persisted order and media snapshots, cleans only app-owned caches/workers, and uses verified bearer auth; this avoids stale data without deleting messaging state or weakening access checks.
+- Query clients remain request-scoped and non-persistent; lifecycle invalidation and private no-store API responses keep embedded data fresh without sharing account caches.

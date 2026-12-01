@@ -2,15 +2,21 @@ import { isAccountAdmin } from "@/lib/account";
 import { useSyncExternalStore } from "react";
 import { adminPullStore, adminPushStore, pullClientOrders, pushClientOrder } from "@/lib/store.functions";
 import { notifyInvoiceDecision } from "@/lib/notify.functions";
+import { supabase } from "@/integrations/supabase/client";
+import { isEmbedded } from "@/lib/embed-policy";
 // متجر الطلبات والإشعارات — تخزين محلي مع مزامنة آمنة عبر الخادم.
 
 // نسخة سطح المكتب لا تحمل مفاتيح السحابة: ترسل طلبات العميل إلى الموقع السحابي مباشرة.
 const CLOUD_ORIGIN: string = import.meta.env["VITE_CLOUD_ORIGIN"] || "";
 
 async function cloudCall<T>(body: Record<string, unknown>): Promise<T> {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
   const res = await fetch(`${CLOUD_ORIGIN}/api/public/orders`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    credentials: "omit",
+    cache: "no-store",
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body: JSON.stringify(body),
   });
   if (!res.ok) throw new Error(`cloud ${res.status}`);
@@ -179,13 +185,14 @@ interface Store {
 const KEY = "actes.orders.v1";
 let state: Store = { orders: [], notifs: [] };
 let loaded = false;
+let pendingWrites = false;
 const listeners = new Set<() => void>();
 
 function load() {
   if (loaded || typeof window === "undefined") return;
   loaded = true;
   try {
-    const raw = window.localStorage.getItem(KEY);
+    const raw = isEmbedded() ? null : window.localStorage.getItem(KEY);
     if (raw) state = JSON.parse(raw) as Store;
   } catch {
     /* تجاهل البيانات التالفة */
@@ -195,7 +202,7 @@ function load() {
 }
 
 function saveLocal() {
-  if (typeof window !== "undefined") {
+  if (typeof window !== "undefined" && !isEmbedded()) {
     try {
       window.localStorage.setItem(KEY, JSON.stringify(state));
     } catch {
@@ -206,6 +213,7 @@ function saveLocal() {
 }
 
 function persist() {
+  pendingWrites = true;
   saveLocal();
   void pushRemote();
 }
@@ -223,33 +231,36 @@ function mergeById<T extends { id: string }>(local: T[], remote: T[], sortDesc: 
 }
 
 async function pullRemote() {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || pushing || pendingWrites) return;
   try {
+    const { data: session } = await supabase.auth.getSession();
+    if (!session.session) return;
     const admin = await isAccountAdmin();
     if (admin) {
       const remote = await adminPullStore({ data: {} });
+      if (pendingWrites) return;
       state = {
-        orders: mergeById(state.orders, remote.orders as unknown as Order[], (item) => item.createdAt),
-        notifs: mergeById(state.notifs, remote.notifs as unknown as Notif[], (item) => item.createdAt),
+        orders: mergeById(isEmbedded() ? [] : state.orders, remote.orders as unknown as Order[], (item) => item.createdAt),
+        notifs: mergeById(isEmbedded() ? [] : state.notifs, remote.notifs as unknown as Notif[], (item) => item.createdAt),
       };
     } else {
       const items = state.orders
         .filter((order) => order.accessToken)
         .map((order) => ({ id: order.id, token: String(order.accessToken) }));
       const phone = activePhone || savedClientPhone();
-      if (!items.length && !phone) return;
-      // حساب العميل هو رقمه: نجلب طلبات هذا الرقم فقط من السحابة.
+      // Ownership is verified by the server's bearer session, not the phone number.
       const remote = await clientPull({ items, phone });
+      if (pendingWrites) return;
       const want = phone;
       const remoteOrders = (remote.orders as unknown as Order[]).filter(
-        (order) => !want || String(order.clientPhone || "") === want,
+        (order) => isEmbedded() || !want || String(order.clientPhone || "") === want,
       );
-      const mergedOrders = mergeById(state.orders, remoteOrders, (item) => item.createdAt);
+      const mergedOrders = mergeById(isEmbedded() ? [] : state.orders, remoteOrders, (item) => item.createdAt);
       const keptIds = new Set(mergedOrders.map((order) => order.id));
       state = {
         orders: mergedOrders,
         notifs: mergeById(
-          state.notifs,
+          isEmbedded() ? [] : state.notifs,
           (remote.notifs as unknown as Notif[]).filter((item) => keptIds.has(item.orderId)),
           (item) => item.createdAt,
         ),
@@ -303,6 +314,10 @@ async function pushRemote() {
   }
   // إعادة المحاولة تلقائياً حتى تصل كل الطلبات إلى السحابة
   if (failed) scheduleRetry();
+  else if (state === snapshot) {
+    pendingWrites = false;
+    if (isEmbedded()) void pullRemote();
+  } else if (pendingWrites) scheduleRetry();
 }
 
 function watchRemote() {
@@ -310,13 +325,17 @@ function watchRemote() {
   watching = true;
   // الجداول مقفلة أمام الوصول العام، لذا نعتمد على الاستطلاع الدوري عبر الخادم
   window.addEventListener("online", () => {
-    void pushRemote();
+    if (!isEmbedded()) void pushRemote();
     void pullRemote();
   });
   window.addEventListener("focus", () => void pullRemote());
+  window.addEventListener("pageshow", () => void pullRemote());
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") void pullRemote();
+  });
   setInterval(() => {
     void pullRemote();
-    void pushRemote();
+    if (!isEmbedded()) void pushRemote();
   }, 30000);
 }
 
@@ -334,6 +353,13 @@ export function getStore(): Store {
 const EMPTY: Store = { orders: [], notifs: [] };
 export function getServerStore(): Store {
   return EMPTY;
+}
+
+export function resetOrderSession(signedIn: boolean) {
+  state = { orders: [], notifs: [] };
+  pendingWrites = false;
+  listeners.forEach(listener => listener());
+  if (signedIn && loaded) void pullRemote();
 }
 
 /** رقم واتساب العميل المحفوظ عند تسجيل الدخول. */

@@ -14,6 +14,9 @@ import appCss from "../styles.css?url";
 import { LanguageRuntime } from "@/lib/i18n";
 import { ClickSoundRuntime } from "@/lib/click-sound";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { cleanEmbeddedCaches, isEmbedded } from "@/lib/embed-policy";
+import { supabase } from "@/integrations/supabase/client";
+import { resetOrderSession } from "@/lib/orders";
 
 function NotFoundComponent() {
   return (
@@ -127,6 +130,37 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+
+  useEffect(() => {
+    void cleanEmbeddedCaches();
+    const refresh = () => {
+      if (isEmbedded() && document.visibilityState !== "hidden") {
+        void queryClient.invalidateQueries();
+      }
+    };
+    refresh();
+    window.addEventListener("focus", refresh);
+    window.addEventListener("pageshow", refresh);
+    window.addEventListener("online", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    const { data } = supabase.auth.onAuthStateChange(event => {
+      if (!["SIGNED_IN", "SIGNED_OUT", "USER_UPDATED"].includes(event)) return;
+      // Do not call auth APIs synchronously inside the auth callback (auth lock).
+      queueMicrotask(() => {
+        queryClient.clear();
+        resetOrderSession(event !== "SIGNED_OUT");
+        void router.invalidate();
+      });
+    });
+    return () => {
+      data.subscription.unsubscribe();
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("pageshow", refresh);
+      window.removeEventListener("online", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [queryClient, router]);
 
   return (
     <QueryClientProvider client={queryClient}>

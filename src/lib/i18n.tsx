@@ -195,7 +195,7 @@ const listeners = new Set<(l: Lang) => void>();
 
 export function setLang(l: Lang) {
   current = l;
-  localStorage.setItem(KEY, l);
+  try { localStorage.setItem(KEY, l); } catch { /* Language remains active in memory. */ }
   document.documentElement.lang = l;
   document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
   document.querySelectorAll("[dir='rtl'],[dir='ltr']").forEach((el) => {
@@ -218,7 +218,8 @@ export function useLang() {
 
 export function LanguageRuntime() {
   useEffect(() => {
-    const stored = localStorage.getItem(KEY);
+    let stored: string | null = null;
+    try { stored = localStorage.getItem(KEY); } catch { /* Storage can be blocked inside an iframe. */ }
     const saved: Lang = stored === "en" || stored === "zh" ? stored : "ar";
     let busy = false;
     const obs = new MutationObserver((muts) => {

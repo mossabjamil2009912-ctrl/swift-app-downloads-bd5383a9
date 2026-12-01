@@ -2,6 +2,7 @@ import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/r
 
 import { renderErrorPage } from "./lib/error-page";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
+import { applyResponsePolicy } from "./lib/response-policy";
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
@@ -25,6 +26,12 @@ const csrfMiddleware = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === "serverFn",
 });
 
+const responsePolicy = createMiddleware().server(async ({ next, request, handlerType }) => {
+  const result = await next();
+  return { ...result, response: applyResponsePolicy(result.response,
+    handlerType === "serverFn" || new URL(request.url).pathname.startsWith("/api/")) };
+});
+
 // requestMiddleware runs on every request; functionMiddleware only on server functions, where
 // client sendContext is unvalidated input. Append to these arrays, never replace them.
 // Enabling Lovable Cloud adds functionMiddleware: [attachSupabaseAuth], the bearer token that
@@ -32,6 +39,6 @@ const csrfMiddleware = createCsrfMiddleware({
 // user-managed Supabase project is connected, no middleware here sets Authorization, and the
 // project did not intentionally replace it.
 export const startInstance = createStart(() => ({
-  requestMiddleware: [errorMiddleware, csrfMiddleware],
+  requestMiddleware: [errorMiddleware, responsePolicy, csrfMiddleware],
   functionMiddleware: [attachSupabaseAuth],
 }));

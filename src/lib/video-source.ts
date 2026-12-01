@@ -3,6 +3,7 @@
 // نعيد تجميع الأجزاء في المتصفح قبل التشغيل، فيبقى الفيديو بجودته الأصلية
 // وداخل المشروع نفسه بلا أي ارتباط بخادم أو حساب خارجي.
 import { useEffect, useState } from "react";
+import { isEmbedded } from "@/lib/embed-policy";
 
 const SPLIT_VIDEOS: Record<string, string[]> = {};
 
@@ -10,6 +11,7 @@ const cache = new Map<string, string>();
 const STORE_NAME = "actes-videos-v1";
 
 async function openStore() {
+  if (isEmbedded()) return null;
   return typeof caches !== "undefined" ? await caches.open(STORE_NAME).catch(() => null) : null;
 }
 
@@ -24,7 +26,7 @@ async function warmOne(store: Cache | null, url: string) {
 
 /** يجهّز قائمة فيديوهات في الخلفية وقت فراغ المتصفح، فتنطلق فوراً عند فتحها لاحقاً. */
 export function warmVideos(urls: string[]) {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || isEmbedded()) return;
   const run = async () => {
     const store = await openStore();
     for (const url of urls) {

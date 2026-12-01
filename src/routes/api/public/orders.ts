@@ -28,7 +28,7 @@ const schema = z.discriminatedUnion("action", [
 ]);
 
 const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+  new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "private, no-store" } });
 
 export const Route = createFileRoute("/api/public/orders")({
   server: {
@@ -76,12 +76,13 @@ export const Route = createFileRoute("/api/public/orders")({
         }
 
         const items = data.items;
-        if (!items.length) return json({ orders: [], notifs: [] });
-        const res = await db.from("orders").select("id, payload").in("id", items.map((i) => i.id));
+        // A verified account can retrieve its orders without a persisted device snapshot.
+        const ownOrders = db.from("orders").select("id, payload").eq("owner_id", userId).limit(500);
+        const res = await (items.length ? ownOrders.in("id", items.map((i) => i.id)) : ownOrders);
         if (res.error) return json({ orders: [], notifs: [] }, 500);
         const tokens = new Map(items.map((i) => [i.id, i.token]));
         const orders = (res.data ?? [])
-          .filter((r) => String((r.payload as Record<string, unknown>)?.["accessToken"] ?? "") === tokens.get(r.id))
+          .filter((r) => !items.length || String((r.payload as Record<string, unknown>)?.["accessToken"] ?? "") === tokens.get(r.id))
           .map((r) => r.payload as Record<string, unknown>);
         if (!orders.length) return json({ orders: [], notifs: [] });
         const ids = orders.map((o) => String(o["id"]));

@@ -3,6 +3,7 @@ import { currentLang, translateText, type Lang } from "@/lib/i18n";
 import { prepareArabicSpeech } from "@/lib/ar-lexicon";
 import { MANY_OPTIONS, OPTIONS_WORD, SCRIPTS, WELCOME } from "@/lib/voice-scripts";
 import { buildPvsystStudy } from "@/lib/pvsyst-engine";
+import { isEmbedded } from "@/lib/embed-policy";
 
 
 const VOICE_KEY = "actes-voice";
@@ -146,14 +147,6 @@ function speechText(arabic: string, lang: Lang, localized = false) {
 }
 
 const AUDIO_CACHE = "actes-tts-v6";
-// التنظيف يخصّ متصفح العميل فقط؛ داخل الخادم السحابي لا تتوفر caches فنتجاهاه تماماً.
-if (typeof window !== "undefined" && typeof caches !== "undefined") {
-  void caches.delete("actes-tts-v1").catch(() => {});
-  void caches.delete("actes-tts-v2").catch(() => {});
-  void caches.delete("actes-tts-v3").catch(() => {});
-  void caches.delete("actes-tts-v4").catch(() => {});
-  void caches.delete("actes-tts-v5").catch(() => {});
-}
 
 /** مفتاح ثابت قصير للنص حتى يُخزَّن الصوت بين الجلسات ويُنطق فوراً في المرات التالية. */
 function textHash(text: string) {
@@ -189,7 +182,7 @@ async function loadAudio(text: string, lang: Lang, background = false) {
 
   let store: Cache | null = null;
   try {
-    store = typeof caches !== "undefined" ? await caches.open(AUDIO_CACHE) : null;
+    store = !isEmbedded() && typeof caches !== "undefined" ? await caches.open(AUDIO_CACHE) : null;
     const hit = await store?.match(req);
     if (hit) return URL.createObjectURL(await hit.blob());
   } catch { /* تخزين غير متاح */ }

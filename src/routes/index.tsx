@@ -320,7 +320,8 @@ function ActesApp() {
     // شاشة الترحيب هي أول شاشة دائماً؛ تسجيل الدخول يأتي لاحقاً عند طلب عرض سعر.
     void registered;
     // زر «الرئيسية» من المواقع الأخرى يعود للشاشة الرئيسية لا لشاشة البدء بعد أول «ابدأ».
-    setGate(window.sessionStorage.getItem("actes.started") === "1" ? "app" : "boot");
+    try { setGate(window.sessionStorage.getItem("actes.started") === "1" ? "app" : "boot"); }
+    catch { setGate("boot"); }
 
     // تهيئة النطق المسبق فقط؛ الترحيب الصوتي يبدأ عند الضغط على «ابدأ» (بإيماءة المستخدم).
     prepareWelcome();
@@ -336,7 +337,7 @@ function ActesApp() {
     setIsAdmin(true);
     setGate("app");
     if (typeof window !== "undefined") {
-      window.localStorage.removeItem("actes.adminpw");
+      try { window.localStorage.removeItem("actes.adminpw"); } catch { /* blocked storage */ }
     }
   }, []);
 
@@ -344,8 +345,10 @@ function ActesApp() {
     setIsAdmin(false);
     void supabase.auth.signOut();
     if (typeof window !== "undefined") {
-      window.localStorage.removeItem("actes.admin");
-      window.localStorage.removeItem("actes.adminpw");
+      try {
+        window.localStorage.removeItem("actes.admin");
+        window.localStorage.removeItem("actes.adminpw");
+      } catch { /* blocked storage */ }
     }
     setGate("boot");
   }, []);
@@ -747,7 +750,7 @@ function ActesApp() {
     sessionRef.current = { ...sessionRef.current, customer_name: name, name, clientCode: code } as BotSession;
     setSession(sessionRef.current);
     if (typeof window !== "undefined") {
-      window.localStorage.setItem("actes.client", JSON.stringify({ name, code }));
+      try { window.localStorage.setItem("actes.client", JSON.stringify({ name, code })); } catch { /* Keep the active account in memory when storage is blocked. */ }
     }
     // الرقم هو هوية الحساب: رقم مختلف يعني عميلاً مختلفاً بطلباته الخاصة.
     switchClient(code);

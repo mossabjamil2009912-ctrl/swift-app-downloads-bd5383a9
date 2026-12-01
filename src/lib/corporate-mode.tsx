@@ -11,9 +11,11 @@ export function useCorporateMode() {
   const [on, setOn] = useState(false);
   useEffect(() => {
     const read = () => {
-      const v = localStorage.getItem(KEY) === "1";
-      setOn(v);
-      apply(v);
+      try {
+        const v = localStorage.getItem(KEY) === "1";
+        setOn(v);
+        apply(v);
+      } catch { /* Keep the current in-memory preference. */ }
     };
     read();
     window.addEventListener(EVENT, read);
@@ -21,7 +23,8 @@ export function useCorporateMode() {
   }, []);
   const toggle = () => {
     const next = !on;
-    localStorage.setItem(KEY, next ? "1" : "0");
+    try { localStorage.setItem(KEY, next ? "1" : "0"); } catch { /* blocked storage */ }
+    setOn(next);
     apply(next);
     window.dispatchEvent(new Event(EVENT));
   };
