@@ -16,6 +16,7 @@ export type SystemInput = {
   panels: number; inverter: string; kw: number; inverters: number; phase3: boolean;
   vmin: number; vmax: number; mppt: number; mode: string;
   battery: string; batteryKwh: number; batteries: number; batteryV: number;
+  batteryMaxA?: number;
 };
 
 /** Equal strings only; never silently omit panels or infer phase from power. */
@@ -27,9 +28,22 @@ export function systemSldParams(s: SystemInput): SldParams {
   const hasBattery = Boolean(s.battery.trim() || s.batteryKwh || s.batteries || s.batteryV);
   if (hasBattery && (!s.battery.trim() || ![s.batteryKwh, s.batteryV].every((v) => Number.isFinite(v) && v > 0) || !Number.isInteger(s.batteries) || s.batteries <= 0))
     throw new Error("أكمل اسم التخزين وسعته وعدده وجهده الفعلي، أو اترك بيانات التخزين فارغة.");
+  if (hasBattery && s.batteryMaxA !== undefined && (!Number.isFinite(s.batteryMaxA) || s.batteryMaxA <= 0))
+    throw new Error("أدخل أقصى تيار شحن/تفريغ مستمر لكل انفرتر بالأمبير من الكتالوج، أو اتركه فارغاً للحساب التقديري.");
+  const knownInverter = SLD_INVERTERS.find((inv) => inv.model === s.inverter);
+  if (hasBattery && knownInverter) {
+    const [minV, maxV] = s.inverter.includes("LP") ? [40, 60] : s.inverter.includes("125K") ? [300, 950] : s.inverter.startsWith("Solis") ? [150, 800] : [160, 800];
+    if (minV !== undefined && maxV !== undefined && (s.batteryV < minV || s.batteryV > maxV))
+      throw new Error(`جهد بنك البطاريات ${s.batteryV}V غير متوافق مع ${s.inverter}؛ نطاق البطارية ${minV}–${maxV}V. أدخل جهد البنك الفعلي من الكتالوج، وليس جهد وحدة منفردة، أو اختر انفرتر متوافقاً.`);
+  }
   const acAmps = s.kw * s.inverters * 1000 / (s.phase3 ? 400 * Math.sqrt(3) : 230);
-  if (acAmps * 1.25 > 800 || s.isc * 1.56 > 800 || (hasBattery && s.kw * s.inverters * 1000 / s.batteryV * 1.25 > 800))
-    throw new Error("تيار المنظومة يتجاوز نطاق الحماية المتاح؛ يلزم تصميم هندسي خاص.");
+  if (acAmps * 1.25 > 800)
+    throw new Error(`حماية خرج AC تحتاج ${Math.ceil(acAmps * 1.25)}A، أعلى من نطاق القواطع المقترحة 800A؛ راجع الفازات والقدرة والعدد مع المهندس.`);
+  if (s.isc * 1.56 > 800)
+    throw new Error("تيار القصر Isc للوح يتجاوز نطاق الحماية المقترحة؛ راجع القيمة بالأمبير من الكتالوج.");
+  const batteryAmps = hasBattery ? (s.batteryMaxA !== undefined ? s.batteryMaxA * s.inverters : s.kw * s.inverters * 1000 / s.batteryV) : 0;
+  if (batteryAmps * 1.25 > 800)
+    throw new Error(`حماية بنك البطاريات تحتاج ${Math.ceil(batteryAmps * 1.25)}A، أعلى من نطاق القواطع المقترحة 800A. ${s.batteryMaxA === undefined ? "الحساب تقديري من القدرة والجهد؛ أدخل أقصى تيار شحن/تفريغ مستمر لكل انفرتر من الكتالوج." : "يلزم تصميم حماية خاص ومراجعة توزيع مداخل البطاريات مع المهندس."}`);
   // 15% preliminary voltage headroom; final cold-temperature check remains mandatory.
   const maxSeries = Math.floor(s.vmax / (s.voc * 1.15));
   const minSeries = Math.ceil(s.vmin / s.vmp);
@@ -40,7 +54,7 @@ export function systemSldParams(s: SystemInput): SldParams {
   if (!perStr) throw new Error("عدد الألواح لا يسمح بتوزيع متساوٍ ضمن حدود الجهد ومدخل واحد لكل MPPT؛ راجع عدد الألواح أو الانفرترات.");
   return {
     project: s.project.trim(), panel: { model: s.panel, wp: s.wp, voc: s.voc, vmp: s.vmp, isc: s.isc },
-    inv: { model: s.inverter, kwac: s.kw, vmin: s.vmin, vmax: s.vmax, ...(hasBattery ? { vbat: s.batteryV } : {}) },
+    inv: { model: s.inverter, kwac: s.kw, vmin: s.vmin, vmax: s.vmax, ...(hasBattery ? { vbat: s.batteryV, ...(s.batteryMaxA !== undefined ? { batteryMaxA: s.batteryMaxA } : {}) } : {}) },
     bat: { model: s.battery, kwh: s.batteryKwh }, nPan: s.panels, nInv: s.inverters, nBat: s.batteries,
     phase3: s.phase3, sysMode: s.mode, mppt: s.mppt * s.inverters,
     nStr: s.panels / perStr, perStr, strVoc: s.voc * perStr, strVmp: s.vmp * perStr,

@@ -1,4 +1,5 @@
 # Import ACTES
+- [x] Correct standalone SLD battery current sizing and voltage compatibility; verify precise alerts and diagram generation with regression tests and mobile flow.
 - [x] Prepare iframe/sw=off cache cleanup, fresh reads and cookie-independent sessions; verify tests and embedded authenticated flow before publication.
 - [x] Add standalone SLD system entry beside PVsyst/economics, remove team menu option and verify automatic protection proposals on mobile/desktop with retained editing data.
 - [x] Add M1D and ReefMagic from uploaded manufacturer PDFs and verify mobile/desktop product details, images and PDF downloads.

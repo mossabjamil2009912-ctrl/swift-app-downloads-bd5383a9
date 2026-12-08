@@ -12,7 +12,7 @@ export type SldSourceItem = { key?: string; name?: string; qty?: number; unit?: 
 export type SldParams = {
   preliminary?: boolean;
   panel?: { model?: string; wp?: number; voc?: number; vmp?: number; imp?: number; isc?: number };
-  inv?: { model?: string; kwac?: number; vmin?: number; vmax?: number; vbat?: number; vbatRange?: string };
+  inv?: { model?: string; kwac?: number; vmin?: number; vmax?: number; vbat?: number; vbatRange?: string; batteryMaxA?: number };
   bat?: { model?: string; kwh?: number };
   nStr?: number;
   perStr?: number;
@@ -206,7 +206,9 @@ export function buildSld(raw: Record<string, unknown> | null): SldModel | null {
   const batQty = num(batItem?.qty) || nBat;
   const vdc = num(p.inv?.vbat) || null;
   const totalKwh = batKwh && batQty ? Math.round(batKwh * batQty * 100) / 100 : 0;
-  const batCurrent = inverter && vdc ? Math.round((inverter.totalKw * 1000) / vdc) : null;
+  const catalogBatteryA = num(p.inv?.batteryMaxA);
+  const rawBatteryA = inverter ? (catalogBatteryA ? catalogBatteryA * inverter.qty : vdc ? (inverter.totalKw * 1000) / vdc : null) : null;
+  const batCurrent = rawBatteryA ? Math.ceil(rawBatteryA) : null;
   const battery = batItem && batQty
     ? {
         model: String(p.bat?.model || "Lithium Battery"),
@@ -215,7 +217,7 @@ export function buildSld(raw: Record<string, unknown> | null): SldModel | null {
         totalKwh,
         vdc,
         current: batCurrent,
-        breakerA: batCurrent ? breaker(batCurrent * 1.25) : null,
+        breakerA: rawBatteryA ? breaker(rawBatteryA * 1.25) : null,
       }
     : null;
 
@@ -343,6 +345,7 @@ export function buildSld(raw: Record<string, unknown> | null): SldModel | null {
   if (pv) notes.push(`${pv.qty} × ${pv.wp} Wp modules — ${pv.strings} string(s) × ${pv.perString} modules${pv.strVoc ? `, Voc/string ≈ ${Math.round(pv.strVoc)} V` : ""}.`);
   if (inverter) notes.push(`${inverter.qty} × ${inverter.kw} kW ${phase3 ? "three phase" : "single phase"} inverter${inverter.mpptRange ? `, MPPT window ${inverter.mpptRange}` : ""}.`);
   if (battery) notes.push(`Battery bank ${battery.qty} × ${battery.kwh} kWh = ${battery.totalKwh} kWh${battery.vdc ? ` @ ${battery.vdc} V DC` : ""}.`);
+  if (battery && p.preliminary) notes.push(catalogBatteryA ? `Battery current basis: user-entered continuous charge/discharge maximum ${catalogBatteryA} A per inverter × ${inverter?.qty ?? 0}; verify each battery port, BMS limit and branch protection before approval.` : "Battery current estimated from total inverter AC power / bank voltage; verify DC efficiency, manufacturer continuous current, individual battery ports and BMS limits before approval.");
   if (bmsItem) notes.push(`High voltage battery control unit included: ${bmsItem.name}.`);
   if (model.bms) notes.push("Battery BMS communication cable (CAN 2.0B / RS485, shielded) to be connected to the inverter comm port — mandatory for lithium batteries.");
   if (model.meter) notes.push(`Smart meter / ${model.meter.ct} installed at the utility connection point and wired to the inverter for export control and load monitoring.`);

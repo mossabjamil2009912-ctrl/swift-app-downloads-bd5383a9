@@ -8,7 +8,7 @@ import type { SldParams } from "@/lib/sld-engine";
 export function SldSystemEntry() {
   const [named, setNamed] = useState(false);
   const [project, setProject] = useState("");
-  const [f, setF] = useState({ panel: "", wp: "", panels: "", voc: "", vmp: "", isc: "", inverter: "", kw: "", inverters: "", vmin: "", vmax: "", mppt: "", battery: "", batteryKwh: "", batteries: "", batteryV: "" });
+  const [f, setF] = useState({ panel: "", wp: "", panels: "", voc: "", vmp: "", isc: "", inverter: "", kw: "", inverters: "", vmin: "", vmax: "", mppt: "", battery: "", batteryKwh: "", batteries: "", batteryV: "", batteryMaxA: "" });
   const [phase3, setPhase3] = useState(false);
   const [mode, setMode] = useState("hyb");
   const [cab, setCab] = useState(false);
@@ -24,7 +24,7 @@ export function SldSystemEntry() {
   );
   const submit = () => {
     try {
-      const next = systemSldParams({ project, panel: f.panel, wp: Number(f.wp), panels: Number(f.panels), voc: Number(f.voc), vmp: Number(f.vmp), isc: Number(f.isc), inverter: f.inverter, kw: Number(f.kw), inverters: Number(f.inverters), vmin: Number(f.vmin), vmax: Number(f.vmax), mppt: Number(f.mppt), phase3, mode, battery: f.battery, batteryKwh: Number(f.batteryKwh), batteries: Number(f.batteries), batteryV: Number(f.batteryV) });
+      const next = systemSldParams({ project, panel: f.panel, wp: Number(f.wp), panels: Number(f.panels), voc: Number(f.voc), vmp: Number(f.vmp), isc: Number(f.isc), inverter: f.inverter, kw: Number(f.kw), inverters: Number(f.inverters), vmin: Number(f.vmin), vmax: Number(f.vmax), mppt: Number(f.mppt), phase3, mode, battery: f.battery, batteryKwh: Number(f.batteryKwh), batteries: Number(f.batteries), batteryV: Number(f.batteryV), ...(f.batteryMaxA.trim() ? { batteryMaxA: Number(f.batteryMaxA) } : {}) });
       setParams(next); setError(""); window.scrollTo({ top: 0 });
     } catch (e) { setError(e instanceof Error ? e.message : "راجع بيانات المنظومة."); }
   };
@@ -56,8 +56,9 @@ export function SldSystemEntry() {
     </div>
     <div className="space-y-3">
       <h4 className="text-xs font-black">التخزين (اختياري)</h4>
-      <div className="flex flex-wrap gap-2"><Button type="button" size="sm" variant={!cab ? "default" : "outline"} onClick={() => setCab(false)}>بطاريات</Button><Button type="button" size="sm" variant={cab ? "default" : "outline"} onClick={() => setCab(true)}>كبائن</Button>{["Pylontech", "HiTHIUM"].map((b) => <Button key={b} type="button" size="sm" variant="outline" onClick={() => setF({ ...f, battery: b })}>{b}</Button>)}<Button type="button" size="sm" variant="outline" onClick={() => setF({ ...f, battery: "", batteryKwh: "", batteries: "", batteryV: "" })}>بدون تخزين</Button></div>
+      <div className="flex flex-wrap gap-2"><Button type="button" size="sm" variant={!cab ? "default" : "outline"} onClick={() => setCab(false)}>بطاريات</Button><Button type="button" size="sm" variant={cab ? "default" : "outline"} onClick={() => setCab(true)}>كبائن</Button>{["Pylontech", "HiTHIUM"].map((b) => <Button key={b} type="button" size="sm" variant="outline" onClick={() => setF({ ...f, battery: b })}>{b}</Button>)}<Button type="button" size="sm" variant="outline" onClick={() => setF({ ...f, battery: "", batteryKwh: "", batteries: "", batteryV: "", batteryMaxA: "" })}>بدون تخزين</Button></div>
       <div className="grid gap-3 sm:grid-cols-2">{field("battery", cab ? "اسم الكابينة / الموديل" : "اسم البطارية / الموديل", false)}{field("batteryKwh", cab ? "سعة الكابينة (kWh)" : "سعة البطارية (kWh)")}{field("batteries", cab ? "عدد الكبائن" : "عدد البطاريات")}{field("batteryV", "جهد بنك البطاريات الفعلي (V)")}</div>
+      {field("batteryMaxA", "أقصى تيار شحن/تفريغ مستمر لكل انفرتر (A) — اختياري")}
     </div>
     <details open={details} onToggle={(e) => setDetails(e.currentTarget.open)} className="border-t border-border pt-3">
       <summary className="cursor-pointer text-xs font-bold">البيانات الكهربائية من الكتالوج</summary>

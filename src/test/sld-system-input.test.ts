@@ -25,4 +25,29 @@ describe("Standalone SLD system data", () => {
     expect(model?.batBox?.rating).toBe("DC breaker 315 A — preliminary");
     expect(() => systemSldParams({ ...input, battery: "Pylontech" })).toThrow();
   });
+  it("sizes battery protection from catalog current rather than full AC power", () => {
+    const model = buildSld(systemSldParams({ ...input, battery: "Pylontech", batteryKwh: 5.12, batteries: 2, batteryV: 51.2, batteryMaxA: 240 }));
+    expect(model?.battery?.current).toBe(240);
+    expect(model?.battery?.breakerA).toBe(315);
+  });
+  it("uses catalog current across all inverters without false high-current rejection", () => {
+    const model = buildSld(systemSldParams({ ...input, panels: 48, inverters: 3, battery: "Pylontech", batteryKwh: 5.12, batteries: 6, batteryV: 51.2, batteryMaxA: 200 }));
+    expect(model?.battery?.current).toBe(600);
+    expect(model?.battery?.breakerA).toBe(800);
+    expect(model?.pv?.qty).toBe(48);
+  });
+  it("rejects low bank voltage for a known high-voltage inverter even with a current limit", () => {
+    expect(() => systemSldParams({ ...input, inverter: "Deye SUN-50K-SG01HP3-EU-BM3", kw: 50, phase3: true, battery: "Pylontech", batteryKwh: 5.12, batteries: 2, batteryV: 51.2, batteryMaxA: 100 })).toThrow("160–800V");
+  });
+  it("creates a diagram for a compatible high-voltage bank", () => {
+    const model = buildSld(systemSldParams({ ...input, inverter: "Deye SUN-50K-SG01HP3-EU-BM3", kw: 50, phase3: true, panels: 32, vmax: 1000, mppt: 3, battery: "HV bank", batteryKwh: 30, batteries: 1, batteryV: 400, batteryMaxA: 100 }));
+    expect(model?.battery?.breakerA).toBe(125);
+    expect(model?.acBox?.breakerA).toBe(100);
+  });
+  it("never proposes an 800A breaker for a higher required battery current", () => {
+    expect(() => systemSldParams({ ...input, panels: 48, inverters: 3, battery: "Pylontech", batteryKwh: 5.12, batteries: 6, batteryV: 51.2, batteryMaxA: 240 })).toThrow("900A");
+  });
+  it("rejects invalid catalog current", () => {
+    for (const batteryMaxA of [0, -1, NaN, Infinity]) expect(() => systemSldParams({ ...input, battery: "Pylontech", batteryKwh: 5.12, batteries: 2, batteryV: 51.2, batteryMaxA })).toThrow();
+  });
 });
