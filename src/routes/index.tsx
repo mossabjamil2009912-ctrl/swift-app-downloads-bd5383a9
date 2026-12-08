@@ -106,7 +106,7 @@ import refCardProductsAsset from "@/assets/card-products.webp.asset.json";
 const refCardProducts = refCardProductsAsset.url;
 import ProductsCatalog from "@/components/products-catalog";
 
-import actesAvatarAsset from "@/assets/actes-a-mark.webp.asset.json";
+import actesAvatarAsset from "@/assets/actes-wordmark.png.asset.json";
 const actesAvatar = actesAvatarAsset.url;
 import actesMarkAsset from "@/assets/actes-a-mark.webp.asset.json";
 const actesMark = actesMarkAsset.url;
@@ -1188,9 +1188,7 @@ function TopBar({ isAdmin, clientName = "", onExitAdmin, onSettings, onExit }: {
     <header className="grid h-[60px] shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center border-b border-border bg-card px-3 sm:px-4 lg:px-4">
       <div className="flex min-w-0 items-center gap-3">
         <button type="button" onClick={onSettings} aria-label="الإعدادات" title="الإعدادات" className="grid size-10 place-items-center text-foreground lg:hidden"><Settings className="size-6" /></button>
-        <div className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border border-navy-soft bg-navy">
-          <img src={actesAvatar} alt="ACTES" className="size-8 object-contain" />
-        </div>
+        <img src={actesAvatar} alt="ACTES — أكتس لأنظمة الطاقة وحلولها" className="h-7 w-auto max-w-24 shrink-0 object-contain" />
         <div className="min-w-0">
           <p className="truncate text-[12px] font-bold text-muted-foreground">مرحباً بك</p>
           <p className="truncate text-[13px] font-black text-navy">{isAdmin ? "الإدارة" : clientName || "عميل"}<span className="hidden sm:inline"> في نظام أكتس</span></p>
