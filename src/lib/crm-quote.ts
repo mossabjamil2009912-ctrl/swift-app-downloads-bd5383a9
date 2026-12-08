@@ -13,7 +13,10 @@ export function catalogItems(c: CrmCatalog): CatalogItem[] {
   return Object.entries(c.ITEMS).map(([key, item]) => ({ ...item, key, price: c.ITEM_PRICES[key] ?? item.price, specs: Array.isArray(item.specs) ? item.specs.map(String) : [], active: true, kind: "item", auto_rules: c.AUTO_RULES[key] ?? [] }));
 }
 export function quoteLoads(c: CrmCatalog, input: QuoteInput) {
+  if (!Number.isFinite(input.nightPct) || input.nightPct < 0 || input.nightPct > 100) throw new Error("نسبة الليل يجب أن تكون بين 0 و100%.");
+  if (input.sector === "commercial" && (!(input.peak > 0) || !Number.isFinite(input.peak))) throw new Error("أدخل الحمل الأقصى بقيمة أكبر من صفر.");
   if (input.sector === "medical") {
+    if (Object.values(input.medical.counts).some((v) => !Number.isInteger(v) || v < 0) || Object.values(input.medical.hours).some((v) => !Number.isFinite(v) || v < 0 || v > 24) || !Number.isFinite(input.medical.outageHours) || input.medical.outageHours < 0 || input.medical.outageHours > 24 || !Number.isFinite(input.medical.extraKw) || input.medical.extraKw < 0) throw new Error("راجع أعداد الأجهزة وساعاتها والحمل الإضافي.");
     const medical = medicalLoad(input.medical, c.FORMULAS.medical);
     return { daily: Math.max(medical.solarKwh, medical.backupKwh, 1), peak: medical.inverterKw, night: medical.nightPct, medical };
   }

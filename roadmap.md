@@ -8,11 +8,11 @@
 - [x] Verify homepage, product routes, mobile/desktop, quote entry, customer order write/read and denied invoice approval.
 - [ ] Existing records and identities: blocked on original orders/notifications and user email/ID exports.
 - [ ] Admin and first-login checks: blocked on a real app account with administrator role and imported identities.
-- [ ] Live TTS, complete quote PDF and external caller cutover: pending verification; old published site unchanged.
+- [ ] Live TTS and external caller cutover: blocked on external service/caller configuration; the new CRM quote PDF was verified separately.
 - [x] Make the app lighter: preload first-screen images only and load product videos on demand.
 
 # Live CRM quotations
-- [ ] Replace old quote entry with remembered team details and residential/commercial/medical flow.
-- [ ] Fetch and validate live CRM catalog securely; apply exact CRM formulas, equipment and automatic rules.
-- [ ] Add optional extras, BOQ, direct mobile PDF download/share and datasheets.
-- [ ] Verify real CRM calculations, mobile/desktop flows, synchronization, tests and build; prepare without publishing.
+- [x] Replace old quote entry with remembered team details and residential/commercial/medical flow.
+- [x] Fetch and validate live CRM catalog securely; apply the current CRM equation mode, equipment, string solver and automatic rules. A future switch to preset/ranges mode is explicitly blocked rather than silently miscalculated.
+- [x] Add optional extras, BOQ, direct mobile PDF download/share and relevant datasheets.
+- [x] Verify real CRM residential/commercial/medical flows, contact recall, PDF download/readability, failure blocking, mobile/desktop, 44 tests and build; prepare without publishing. Native share-sheet handoff was tested with a browser stub, not a physical phone.

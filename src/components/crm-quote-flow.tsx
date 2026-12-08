@@ -47,6 +47,7 @@ export function CrmQuoteFlow({ catalog, refresh, refreshing, syncError }: Props)
     setInput((old) => ({ ...old, medical: { ...old.medical, outageHours: catalog.FORMULAS.medical.outageHours } }));
   }, []);
   useEffect(() => { setPdf(null); }, [catalog, input, team]);
+  useEffect(() => { window.scrollTo({ top: 0, behavior: "instant" }); }, [step]);
   const patch = (values: Partial<QuoteInput>) => { setInput((old) => ({ ...old, ...values })); setError(""); };
   const items = useMemo(() => catalogItems(catalog), [catalog]);
   const equipment = useMemo(() => {
@@ -80,6 +81,7 @@ export function CrmQuoteFlow({ catalog, refresh, refreshing, syncError }: Props)
       patch({ inverter: "", battery: isHV ? "h112s" : "BAT_UF5000" });
     }
     if (step === 4 && (!selectedInv || equipment.error)) return setError(equipment.error || "اختر الإنفرتر المناسب.");
+    if (step === 4 && result?.error) return setError(result.error);
     if (step === 5) {
       try { const fresh = await refresh(); buildCrmQuote(fresh, input); }
       catch (e) { return setError(e instanceof Error ? e.message : "تعذر تحديث الأسعار."); }
@@ -174,9 +176,20 @@ export function CrmQuoteFlow({ catalog, refresh, refreshing, syncError }: Props)
             <div className="overflow-x-auto"><table className="w-full min-w-[520px] text-start text-sm"><thead className="bg-secondary text-secondary-foreground"><tr>{["الصنف", "الكمية", "الوحدة", "السعر $", "الإجمالي $"].map((title) => <th key={title} className="p-2 text-start">{title}</th>)}</tr></thead><tbody>{quote.items.map((item) => <tr key={item.key} className="border-b border-border"><td className="max-w-72 p-2"><strong>{item.name}</strong>{item.auto && <span className="block text-xs text-muted-foreground">إضافة معتمدة من CRM</span>}</td><td className="p-2">{nf(item.qty)}</td><td className="p-2">{item.unit}</td><td className="p-2">{nf(item.price)}</td><td className="p-2">{nf(item.total)}</td></tr>)}</tbody></table></div>
             <div className="mt-5 flex justify-between border-t-2 border-brand pt-4 text-lg font-bold"><span>الإجمالي</span><span>{nf(quote.total)} $</span></div>
             <p className="mt-4 text-xs text-muted-foreground">تحديث CRM: {new Date(quote.updatedAt).toLocaleString("ar")}</p>
+            {quote.items.some((item) => item.price === 0) && <p className="mt-2 text-xs font-semibold text-muted-foreground">توجد بنود بسعر 0 حسب الأسعار المسجلة في ACTES CRM.</p>}
           </div>
           <div className="flex flex-wrap gap-3"><Button disabled={pdfBusy || syncError || refreshing} onClick={() => void preparePdf()}><Download />{pdfBusy ? "جارٍ تجهيز PDF" : "تحميل عرض السعر PDF"}</Button><Button variant="outline" disabled={!pdf || syncError || pdfBusy} onClick={() => void sharePdf()}><Share2 />مشاركة PDF</Button></div>
-          <section className="border-t border-border pt-5"><h3 className="mb-3 font-bold">المواصفات الفنية</h3><div className="flex flex-wrap gap-3">{Object.entries(catalog.CATALOG_FILES).map(([key, file]) => <Button key={key} variant="link" className="h-auto whitespace-normal p-0 text-start" asChild><a href={file.link} target="_blank" rel="noopener noreferrer">{file.caption.replace(/📄/g, "")}</a></Button>)}</div></section>
+          <section className="border-t border-border pt-5"><h3 className="mb-3 font-bold">المواصفات الفنية</h3><div className="flex flex-wrap gap-3">{Object.entries(catalog.CATALOG_FILES).filter(([key]) => {
+            const aliases: Record<string, string> = { BAT_UF5000: "bat_pylon_5", BAT_FIDUS_PRO_5_12K: "bat_fidus_pro_5", BAT_FIDUS_16K: "bat_fidus_16", BAT_HITHIUM_16K_LV: "bat_hithium_16", BAT_HITHIUM_16K_HV: "bat_legend_112s", BAT_PYLON_M1D_18K: "bat_pylon_m1d", BAT_PYLON_REEFMAGIC_7_5K: "bat_pylon_reef", BAT_PYLON_M1_4_74K: "bat_pylon_m1c", BAT_PYLON_M5_15_68K: "bat_pylon_m5a" };
+            return quote.items.some((item) => {
+              if (aliases[item.key] === key) return true;
+              const pv = item.key.match(/^PV_SUNTECH_(\d+)/);
+              if (pv) return key === `panel_${pv[1]}`;
+              const inv = item.key.match(/^INV_(DEYE|SOLIS)_(\d+)K/);
+              if (inv) return key === `inv_${inv[1]?.toLowerCase()}_${inv[2]}` || (inv[1] === "SOLIS" && key === (Number(inv[2]) <= 50 ? "inv_solis_30_50" : "inv_solis_75_125"));
+              return false;
+            });
+          }).map(([key, file]) => <Button key={key} variant="link" className="h-auto whitespace-normal p-0 text-start" asChild><a href={file.link} target="_blank" rel="noopener noreferrer">{file.caption.replace(/📄/g, "")}</a></Button>)}</div></section>
         </>}
         {(error || result?.error || syncError) && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm font-semibold text-destructive">{error || result?.error || "تعذر تحديث الأسعار؛ أعد المحاولة قبل إصدار العرض."}</p>}
       </div>

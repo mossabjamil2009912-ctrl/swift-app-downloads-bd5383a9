@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { ClientOnly, createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { getCrmCatalog } from "@/lib/crm-catalog.functions";
 import { CRM_REFRESH_MS, crmCatalogSchema } from "@/lib/crm-catalog";
@@ -25,5 +25,5 @@ function QuoteError() {
 }
 function QuotePage() {
   const query = useSuspenseQuery(catalogQuery);
-  return <CrmQuoteFlow catalog={query.data} refreshing={query.isFetching} syncError={query.isRefetchError} refresh={async () => { const fresh = await query.refetch({ throwOnError: true }); if (!fresh.data) throw new Error("تعذر تحديث الأسعار."); return fresh.data; }} />;
+  return <ClientOnly fallback={<main dir="rtl" className="grid min-h-dvh place-items-center bg-background text-foreground"><p role="status">جارٍ تجهيز عرض السعر…</p></main>}><CrmQuoteFlow catalog={query.data} refreshing={query.isFetching} syncError={query.isRefetchError} refresh={async () => { const fresh = await query.refetch({ throwOnError: true }); if (!fresh.data) throw new Error("تعذر تحديث الأسعار."); return fresh.data; }} /></ClientOnly>;
 }

@@ -1,16 +1,14 @@
 // Pure functions from published ACTES CRM QuoteBuilder-CJ7GWUxo.js.
 // Parameters always come from the live catalog; no UI or remote execution.
-const U = {}; const Ke = {}; const B = [{k:"mri15"},{k:"mri3"},{k:"ct16"},{k:"ct64"},{k:"ct128"}];
+const U = {}; const Ke = {};
 const et = (e,t) => Math.floor((e === "hv" ? t.vmaxHV : e ? t.vmaxThree : t.vmaxSingle)/(t.panelVoc*t.coldFactor));
 function Je(e, t = Ke) {
     let n = 0,
         r = 0,
         i = 0,
         a = 0;
-    for (let {
-            k: o
-        }
-        of B) {
+    // The catalog can add devices; preserve the same arithmetic for every live device.
+    for (let o of Object.keys(t.devices)) {
         let s = Math.max(0, Math.floor(e.counts[o] ?? 0));
         if (!s) continue;
         let c = t.devices[o],
