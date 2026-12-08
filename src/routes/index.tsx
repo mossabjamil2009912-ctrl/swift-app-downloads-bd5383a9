@@ -7,7 +7,7 @@ import { useCorporateMode } from "@/lib/corporate-mode";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import actesLogoAsset from "@/assets/actes-logo-full.webp.asset.json";
 const actesLogo = actesLogoAsset.url;
-import actesLogoWhiteAsset from "@/assets/actes-logo-white.webp.asset.json";
+import actesLogoWhiteAsset from "@/assets/actes-logo-official-white.png.asset.json";
 const actesLogoWhite = actesLogoWhiteAsset.url;
 import { useLang, type Lang } from "@/lib/i18n";
 import { SoundToggle } from "@/lib/click-sound";
@@ -24,7 +24,7 @@ import { applyVariantToSldParams, applyVariantToStudyParams, buildVariants, type
 
 
 import { enterFullscreen, isFullscreen, toggleFullscreen } from "@/lib/fullscreen";
-import actesSplashLogoAsset from "@/assets/actes-logo-white.webp.asset.json";
+import actesSplashLogoAsset from "@/assets/actes-logo-official-white.png.asset.json";
 const actesSplashLogo = actesSplashLogoAsset.url;
 import startBgMobileAsset from "@/assets/start-bg-mobile.webp.asset.json";
 const startBgMobile = startBgMobileAsset.url;
