@@ -1185,7 +1185,7 @@ function BrandMark({ compact = false, className, white = false }: { inverse?: bo
 
 function TopBar({ isAdmin, clientName = "", onExitAdmin, onSettings, onExit }: { isAdmin: boolean; clientName?: string; onExitAdmin: () => void; onSettings: () => void; onExit: () => void }) {
   return (
-    <header className="grid h-[60px] shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center border-b border-border bg-card px-3 sm:px-4 lg:px-4">
+    <header className="grid h-[60px] shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center border-b-2 border-brand bg-card px-3 sm:px-4 lg:px-4">
       <div className="flex min-w-0 items-center gap-3">
         <button type="button" onClick={onSettings} aria-label="الإعدادات" title="الإعدادات" className="grid size-10 place-items-center text-foreground lg:hidden"><Settings className="size-6" /></button>
         <img src={actesAvatar} alt="ACTES — أكتس لأنظمة الطاقة وحلولها" className="h-7 w-auto max-w-24 shrink-0 object-contain" />
