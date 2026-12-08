@@ -720,13 +720,11 @@ function ActesApp() {
 
   const triggerService = useCallback((kind: "quote" | "energy" | "support") => {
     // طلب عرض السعر يتطلب حساباً؛ من سجّل مرة واحدة لا يُطلب منه التسجيل مجدداً
-    if (kind === "quote" && !hasClient) { setLoginModal(true); return; }
     runService(kind);
   }, [hasClient, runService]);
 
   const handleNav = (action: (typeof NAV_ITEMS)[number]["action"]) => {
     if (action === "home") return reset();
-    if (action === "quote" && !hasClient) { setLoginModal(true); return; }
     if (!isHome) {
       reset();
       window.setTimeout(() => {
