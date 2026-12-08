@@ -91,7 +91,7 @@ import industrialImageAsset from "@/assets/actes-industrial.webp.asset.json";
 const industrialImage = industrialImageAsset.url;
 import agricultureImageAsset from "@/assets/actes-agriculture.webp.asset.json";
 const agricultureImage = agricultureImageAsset.url;
-import homeHeroAsset from "@/assets/actes-home-hero.webp.asset.json";
+import homeHeroAsset from "@/assets/actes-home-charcoal.webp.asset.json";
 const homeHero = homeHeroAsset.url;
 import partnersStripAsset from "@/assets/partners-strip.webp.asset.json";
 const partnersStrip = partnersStripAsset.url;
