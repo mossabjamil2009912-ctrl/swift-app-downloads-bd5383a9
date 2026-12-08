@@ -96,13 +96,13 @@ const homeHero = homeHeroAsset.url;
 import partnersStripAsset from "@/assets/partners-strip.webp.asset.json";
 const partnersStrip = partnersStripAsset.url;
 
-import refCardQuoteAsset from "@/assets/card-quote.webp.asset.json";
+import refCardQuoteAsset from "@/assets/card-quote-actes.webp.asset.json";
 const refCardQuote = refCardQuoteAsset.url;
-import refCardEnergyAsset from "@/assets/card-energy.webp.asset.json";
+import refCardEnergyAsset from "@/assets/card-energy-actes.webp.asset.json";
 const refCardEnergy = refCardEnergyAsset.url;
-import refCardSupportAsset from "@/assets/card-support.webp.asset.json";
+import refCardSupportAsset from "@/assets/card-support-actes.webp.asset.json";
 const refCardSupport = refCardSupportAsset.url;
-import refCardProductsAsset from "@/assets/card-products.webp.asset.json";
+import refCardProductsAsset from "@/assets/card-products-actes.webp.asset.json";
 const refCardProducts = refCardProductsAsset.url;
 import ProductsCatalog from "@/components/products-catalog";
 
