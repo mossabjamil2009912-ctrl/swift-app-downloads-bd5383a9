@@ -4,7 +4,7 @@ import { isAccountAdmin } from "@/lib/account";
 import { Button } from "@/components/ui/button";
 import { LoadPdfImport } from "@/components/load-pdf-import";
 import { useCorporateMode } from "@/lib/corporate-mode";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import actesLogoAsset from "@/assets/actes-logo-full.webp.asset.json";
 const actesLogo = actesLogoAsset.url;
 import actesLogoWhiteAsset from "@/assets/actes-logo-white.webp.asset.json";
@@ -698,23 +698,25 @@ function ActesApp() {
   }, [reset]);
 
   const isHome = step === "start" || step === "welcome_services";
+  const navigate = useNavigate();
 
   // نافذة تسجيل الدخول المصغّرة: تظهر فقط عند طلب عرض سعر من عميل غير مسجَّل
   const [loginModal, setLoginModal] = useState(false);
 
   const runService = useCallback((kind: "quote" | "energy" | "support") => {
-    const words = kind === "quote" ? ["عرض", "سعر"] : kind === "energy" ? ["حلول", "طاقة"] : ["دعم"];
+    if (kind === "quote") { stopSpeaking(); void navigate({ to: "/quote" }); return; }
+    const words = kind === "energy" ? ["حلول", "طاقة"] : ["دعم"];
     const option = view?.options.find((item) => words.every((word) => item.title.includes(word)));
     if (option) { send(option.id); return; }
     // إن لم تكن الخيارات جاهزة بعد، نرسل الاختيار مباشرة حتى تعمل البطاقة من أول نقرة
     const initial = runBot(sessionRef.current, {
       phone: PHONE,
-      text: kind === "quote" ? "1" : kind === "energy" ? "2" : "3",
+      text: kind === "energy" ? "2" : "3",
       message_id: `web.nav.${Date.now()}`,
       phone_number_id: "actes-web",
     });
     apply(initial);
-  }, [send, view, apply]);
+  }, [send, view, apply, navigate]);
 
   const triggerService = useCallback((kind: "quote" | "energy" | "support") => {
     // طلب عرض السعر يتطلب حساباً؛ من سجّل مرة واحدة لا يُطلب منه التسجيل مجدداً
@@ -722,13 +724,14 @@ function ActesApp() {
   }, [hasClient, runService]);
 
   const handleNav = (action: (typeof NAV_ITEMS)[number]["action"]) => {
+    if (action === "quote") { stopSpeaking(); void navigate({ to: "/quote" }); return; }
     if (action === "home") return reset();
     if (!isHome) {
       reset();
       window.setTimeout(() => {
         const initial = runBot(sessionRef.current, {
           phone: PHONE,
-          text: action === "quote" ? "1" : action === "energy" ? "2" : "3",
+          text: action === "energy" ? "2" : "3",
           message_id: `web.nav.${Date.now()}`,
           phone_number_id: "actes-web",
         });

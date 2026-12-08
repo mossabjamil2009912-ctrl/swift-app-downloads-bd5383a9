@@ -36,3 +36,6 @@ use the editor.
 - Standalone SLD validates known battery voltage ranges and passes user-entered continuous battery current per inverter into the renderer; one shared current basis prevents false overload rejection and inconsistent protection ratings.
 - Embedded/sw=off mode bypasses persisted order and media snapshots, cleans only app-owned caches/workers, and uses verified bearer auth; this avoids stale data without deleting messaging state or weakening access checks.
 - Query clients remain request-scoped and non-persistent; lifecycle invalidation and private no-store API responses keep embedded data fresh without sharing account caches.
+- CRM quotes use a separate route and a secret-backed server function returning only validated catalog fields; prices never come from old bot defaults, and failed refreshes block issuing PDFs.
+- Quote arithmetic is isolated in a pure CRM-transcribed module with explicit live formula parameters; do not independently replace the string solver or automatic-rule quantity logic.
+- Remembered quote name/phone are contact preferences only, not a verified team identity or authorization; private order/admin flows retain verified authentication.

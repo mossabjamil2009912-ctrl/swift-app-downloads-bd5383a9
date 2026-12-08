@@ -10,3 +10,9 @@
 - [ ] Admin and first-login checks: blocked on a real app account with administrator role and imported identities.
 - [ ] Live TTS, complete quote PDF and external caller cutover: pending verification; old published site unchanged.
 - [x] Make the app lighter: preload first-screen images only and load product videos on demand.
+
+# Live CRM quotations
+- [ ] Replace old quote entry with remembered team details and residential/commercial/medical flow.
+- [ ] Fetch and validate live CRM catalog securely; apply exact CRM formulas, equipment and automatic rules.
+- [ ] Add optional extras, BOQ, direct mobile PDF download/share and datasheets.
+- [ ] Verify real CRM calculations, mobile/desktop flows, synchronization, tests and build; prepare without publishing.

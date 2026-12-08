@@ -14,6 +14,7 @@ import { Route as DownloadsRouteImport } from './routes/downloads'
 import { Route as HithiumRouteImport } from './routes/hithium'
 import { Route as LipowerRouteImport } from './routes/lipower'
 import { Route as PylontechRouteImport } from './routes/pylontech'
+import { Route as QuoteRouteImport } from './routes/quote'
 import { Route as SuntechRouteImport } from './routes/suntech'
 import { Route as ApiTtsRouteImport } from './routes/api/tts'
 import { Route as ApiPublicOrdersRouteImport } from './routes/api/public/orders'
@@ -44,6 +45,11 @@ const PylontechRoute = PylontechRouteImport.update({
   path: '/pylontech',
   getParentRoute: () => rootRouteImport,
 } as any)
+const QuoteRoute = QuoteRouteImport.update({
+  id: '/quote',
+  path: '/quote',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SuntechRoute = SuntechRouteImport.update({
   id: '/suntech',
   path: '/suntech',
@@ -71,6 +77,7 @@ export interface FileRoutesByFullPath {
   '/hithium': typeof HithiumRoute
   '/lipower': typeof LipowerRoute
   '/pylontech': typeof PylontechRoute
+  '/quote': typeof QuoteRoute
   '/suntech': typeof SuntechRoute
   '/api/tts': typeof ApiTtsRoute
   '/api/public/orders': typeof ApiPublicOrdersRoute
@@ -82,6 +89,7 @@ export interface FileRoutesByTo {
   '/hithium': typeof HithiumRoute
   '/lipower': typeof LipowerRoute
   '/pylontech': typeof PylontechRoute
+  '/quote': typeof QuoteRoute
   '/suntech': typeof SuntechRoute
   '/api/tts': typeof ApiTtsRoute
   '/api/public/orders': typeof ApiPublicOrdersRoute
@@ -94,6 +102,7 @@ export interface FileRoutesById {
   '/hithium': typeof HithiumRoute
   '/lipower': typeof LipowerRoute
   '/pylontech': typeof PylontechRoute
+  '/quote': typeof QuoteRoute
   '/suntech': typeof SuntechRoute
   '/api/tts': typeof ApiTtsRoute
   '/api/public/orders': typeof ApiPublicOrdersRoute
@@ -107,6 +116,7 @@ export interface FileRouteTypes {
     | '/hithium'
     | '/lipower'
     | '/pylontech'
+    | '/quote'
     | '/suntech'
     | '/api/tts'
     | '/api/public/orders'
@@ -118,6 +128,7 @@ export interface FileRouteTypes {
     | '/hithium'
     | '/lipower'
     | '/pylontech'
+    | '/quote'
     | '/suntech'
     | '/api/tts'
     | '/api/public/orders'
@@ -129,6 +140,7 @@ export interface FileRouteTypes {
     | '/hithium'
     | '/lipower'
     | '/pylontech'
+    | '/quote'
     | '/suntech'
     | '/api/tts'
     | '/api/public/orders'
@@ -141,6 +153,7 @@ export interface RootRouteChildren {
   HithiumRoute: typeof HithiumRoute
   LipowerRoute: typeof LipowerRoute
   PylontechRoute: typeof PylontechRoute
+  QuoteRoute: typeof QuoteRoute
   SuntechRoute: typeof SuntechRoute
   ApiTtsRoute: typeof ApiTtsRoute
   ApiPublicOrdersRoute: typeof ApiPublicOrdersRoute
@@ -184,6 +197,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PylontechRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/quote': {
+      id: '/quote'
+      path: '/quote'
+      fullPath: '/quote'
+      preLoaderRoute: typeof QuoteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/suntech': {
       id: '/suntech'
       path: '/suntech'
@@ -221,6 +241,7 @@ const rootRouteChildren: RootRouteChildren = {
   HithiumRoute: HithiumRoute,
   LipowerRoute: LipowerRoute,
   PylontechRoute: PylontechRoute,
+  QuoteRoute: QuoteRoute,
   SuntechRoute: SuntechRoute,
   ApiTtsRoute: ApiTtsRoute,
   ApiPublicOrdersRoute: ApiPublicOrdersRoute,
