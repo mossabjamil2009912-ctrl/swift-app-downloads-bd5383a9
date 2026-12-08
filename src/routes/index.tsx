@@ -108,8 +108,6 @@ import ProductsCatalog from "@/components/products-catalog";
 
 import actesAvatarAsset from "@/assets/actes-wordmark.png.asset.json";
 const actesAvatar = actesAvatarAsset.url;
-import actesMarkAsset from "@/assets/actes-a-mark.webp.asset.json";
-const actesMark = actesMarkAsset.url;
 import actesWordmarkAsset from "@/assets/actes-logo-full.webp.asset.json";
 const actesWordmark = actesWordmarkAsset.url;
 
@@ -1164,10 +1162,8 @@ function CorporateWelcome({ onClient, onAdmin }: { onClient: () => void; onAdmin
 
 function BrandLockup() {
   return (
-    <div className="flex flex-col items-center gap-1 text-center" aria-label="ACTES — أكتس لأنظمة الطاقة وحلولها">
-      <img src={actesMark} alt="" className="h-11 w-auto" />
-      <p className="text-[17px] font-black leading-none tracking-wide text-skyline-foreground" dir="ltr">ACTES</p>
-      <p className="text-[10px] font-bold leading-3 text-skyline-foreground/90">أكتس لأنظمة الطاقة وحلولها</p>
+    <div className="flex justify-center">
+      <img src={actesLogoWhite} alt="ACTES — أكتس لأنظمة الطاقة وحلولها" className="h-16 w-auto max-w-full object-contain" />
     </div>
   );
 }
