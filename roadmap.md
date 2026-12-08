@@ -1,5 +1,5 @@
 # Import ACTES
-- [ ] Prepare iframe/sw=off cache cleanup, fresh reads and cookie-independent sessions; verify tests and embedded authenticated flow before publication.
+- [x] Prepare iframe/sw=off cache cleanup, fresh reads and cookie-independent sessions; verify tests and embedded authenticated flow before publication.
 - [x] Add standalone SLD system entry beside PVsyst/economics, remove team menu option and verify automatic protection proposals on mobile/desktop with retained editing data.
 - [x] Add M1D and ReefMagic from uploaded manufacturer PDFs and verify mobile/desktop product details, images and PDF downloads.
 - [x] Import November 4 source, pages, catalogs, fonts and reassembled videos from the second GitHub account.
